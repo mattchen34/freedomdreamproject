@@ -38,7 +38,7 @@ export function MapExperience() {
             Living Atlas
           </h1>
           <p className="mt-3 max-w-xl text-sm leading-relaxed text-[var(--atlas-mist)] sm:text-base">
-            A spinning globe of stories official history leaves out—so every
+            A spinning globe of stories official history leaves out, so every
             community can be seen, held, and shared with pride.
           </p>
           <p className="mt-3 max-w-xl text-sm leading-relaxed text-[var(--atlas-foam)]/75 sm:text-[0.95rem]">
@@ -64,7 +64,7 @@ export function MapExperience() {
 
       <footer className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-[var(--atlas-ocean-deep)]/90 to-transparent px-5 pb-5 pt-10 sm:px-8">
         <p className="text-xs text-[var(--atlas-mist)]/85 sm:text-sm">
-          {interviews.length} stories · drag to spin · click a light
+          Drag to spin · click a glowing pin to open a story
         </p>
       </footer>
     </div>

@@ -19,6 +19,84 @@ const EARTH_TEXTURE = "/globe/earth-blue-marble.jpg";
 const BUMP_TEXTURE = "/globe/earth-topology.png";
 const BACKGROUND_TEXTURE = "/globe/night-sky.png";
 
+const PIN_STYLE_ID = "living-atlas-pin-styles";
+
+function ensurePinStyles() {
+  if (typeof document === "undefined") return;
+  if (document.getElementById(PIN_STYLE_ID)) return;
+  const style = document.createElement("style");
+  style.id = PIN_STYLE_ID;
+  style.textContent = `
+    @keyframes atlas-pin-pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(232, 93, 76, 0.55), 0 4px 14px rgba(8, 32, 40, 0.45); }
+      50% { box-shadow: 0 0 0 10px rgba(232, 93, 76, 0), 0 4px 14px rgba(8, 32, 40, 0.45); }
+    }
+    .atlas-pin {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      border: 0;
+      background: transparent;
+      padding: 0;
+      cursor: pointer;
+      transform: translate(-50%, -50%);
+      pointer-events: auto;
+      filter: drop-shadow(0 2px 8px rgba(8, 32, 40, 0.55));
+    }
+    .atlas-pin__dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: #e85d4c;
+      border: 3px solid #f4f7f5;
+      animation: atlas-pin-pulse 2.2s ease-in-out infinite;
+      transition: transform 180ms ease, background 180ms ease;
+    }
+    .atlas-pin.is-active .atlas-pin__dot,
+    .atlas-pin:hover .atlas-pin__dot {
+      background: #ff8f7a;
+      transform: scale(1.2);
+      animation: none;
+      box-shadow: 0 0 0 6px rgba(232, 93, 76, 0.28), 0 4px 14px rgba(8, 32, 40, 0.45);
+    }
+    .atlas-pin__label {
+      max-width: 9.5rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(8, 32, 40, 0.82);
+      color: #f4f7f5;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      border: 1px solid rgba(244, 247, 245, 0.2);
+      opacity: 0.95;
+      pointer-events: none;
+    }
+    .atlas-pin__hint {
+      margin-top: -2px;
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #ffb4a8;
+      text-shadow: 0 1px 4px rgba(8, 32, 40, 0.8);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 160ms ease;
+    }
+    .atlas-pin:hover .atlas-pin__hint,
+    .atlas-pin.is-active .atlas-pin__hint {
+      opacity: 1;
+    }
+  `;
+  document.head.appendChild(style);
+}
+
 export function StoryGlobe({
   interviews,
   selectedId,
@@ -35,13 +113,16 @@ export function StoryGlobe({
   const [hoveredId, setHoveredId] = useState<string | null>(null);
 
   const selectStory = (id: string) => {
-    // Guard against duplicate handlers firing for one gesture.
     const now = performance.now();
     if (now - lastSelectAt.current < 300) return;
     lastSelectAt.current = now;
     setHoveredId(null);
     onSelectRef.current(selectedIdRef.current === id ? null : id);
   };
+
+  useEffect(() => {
+    ensurePinStyles();
+  }, []);
 
   useEffect(() => {
     const node = containerRef.current;
@@ -57,8 +138,8 @@ export function StoryGlobe({
     return () => observer.disconnect();
   }, []);
 
-  // Camera moves HTML hit-targets out from under the cursor, so mouseleave
-  // can be missed — clear sticky hover whenever a story is closed.
+  // Camera can move HTML markers out from under the cursor, so mouseleave
+  // may never fire. Clear sticky hover whenever a story is closed.
   useEffect(() => {
     if (!selectedId) setHoveredId(null);
   }, [selectedId]);
@@ -69,7 +150,7 @@ export function StoryGlobe({
 
     const pause = Boolean(selectedId || hoveredId);
     globe.controls().autoRotate = !pause;
-    globe.controls().autoRotateSpeed = 0.4;
+    globe.controls().autoRotateSpeed = 0.35;
     globe.controls().enableZoom = true;
     globe.controls().minDistance = 140;
     globe.controls().maxDistance = 420;
@@ -87,31 +168,41 @@ export function StoryGlobe({
     );
   }, [selectedId, interviews]);
 
+  // Keep tiny WebGL points as depth anchors; visible pins are HTML.
   const points: GlobePoint[] = useMemo(
+    () =>
+      interviews.map((person) => ({
+        ...person,
+        size: 0.15,
+        color: "rgba(232, 93, 76, 0)",
+      })),
+    [interviews],
+  );
+
+  const rings = useMemo(
     () =>
       interviews.map((person) => {
         const active = person.id === selectedId || person.id === hoveredId;
         return {
           ...person,
-          size: active ? 1.35 : 0.95,
-          color: active ? "#ff8f7a" : "#e85d4c",
+          maxR: active ? 4.2 : 2.8,
+          propagationSpeed: active ? 2.8 : 1.6,
+          repeatPeriod: active ? 900 : 1600,
         };
       }),
     [interviews, selectedId, hoveredId],
   );
 
-  const rings = useMemo(
-    () =>
-      interviews
-        .filter((person) => person.id === selectedId || person.id === hoveredId)
-        .map((person) => ({
-          ...person,
-          maxR: 3.2,
-          propagationSpeed: 2.4,
-          repeatPeriod: 1200,
-        })),
-    [interviews, selectedId, hoveredId],
-  );
+  useEffect(() => {
+    // Refresh active class on existing HTML markers without rebuilding them.
+    const root = containerRef.current;
+    if (!root) return;
+    root.querySelectorAll<HTMLButtonElement>(".atlas-pin").forEach((btn) => {
+      const id = btn.dataset.storyId;
+      const active = id === selectedId || id === hoveredId;
+      btn.classList.toggle("is-active", active);
+    });
+  }, [selectedId, hoveredId]);
 
   return (
     <div ref={containerRef} className="absolute inset-0 h-full w-full">
@@ -128,59 +219,60 @@ export function StoryGlobe({
           pointsData={points}
           pointLat="lat"
           pointLng="lng"
-          pointAltitude={0.02}
+          pointAltitude={0.01}
           pointRadius="size"
           pointColor="color"
-          pointLabel={(d) => {
-            const person = d as GlobePoint;
-            return `${person.name} — ${person.place}`;
-          }}
           pointsMerge={false}
           ringsData={rings}
           ringLat="lat"
           ringLng="lng"
-          ringColor={() => "rgba(232, 93, 76, 0.55)"}
+          ringColor={() => "rgba(255, 180, 168, 0.65)"}
           ringMaxRadius="maxR"
           ringPropagationSpeed="propagationSpeed"
           ringRepeatPeriod="repeatPeriod"
           htmlElementsData={interviews}
           htmlLat="lat"
           htmlLng="lng"
-          htmlAltitude={0.03}
+          htmlAltitude={0.04}
           htmlElement={(d) => {
             const person = d as Interview;
-            const el = document.createElement("button");
-            el.type = "button";
-            el.title = `${person.name} — ${person.place}`;
-            el.setAttribute("aria-label", `Open story for ${person.name}`);
-            el.style.width = "28px";
-            el.style.height = "28px";
-            el.style.borderRadius = "999px";
-            el.style.border = "0";
-            el.style.background = "transparent";
-            el.style.cursor = "pointer";
-            el.style.transform = "translate(-50%, -50%)";
-            el.style.pointerEvents = "auto";
-            el.addEventListener("mouseenter", () => setHoveredId(person.id));
-            el.addEventListener("mouseleave", () =>
-              setHoveredId((current) => (current === person.id ? null : current)),
+            const wrap = document.createElement("button");
+            wrap.type = "button";
+            wrap.className = "atlas-pin";
+            wrap.dataset.storyId = person.id;
+            wrap.title = `Click to open ${person.name}'s story`;
+            wrap.setAttribute(
+              "aria-label",
+              `Click to open story for ${person.name}`,
             );
-            el.addEventListener("click", (event) => {
+
+            const dot = document.createElement("span");
+            dot.className = "atlas-pin__dot";
+            wrap.appendChild(dot);
+
+            const label = document.createElement("span");
+            label.className = "atlas-pin__label";
+            label.textContent = person.name;
+            wrap.appendChild(label);
+
+            const hint = document.createElement("span");
+            hint.className = "atlas-pin__hint";
+            hint.textContent = "Click";
+            wrap.appendChild(hint);
+
+            wrap.addEventListener("mouseenter", () => setHoveredId(person.id));
+            wrap.addEventListener("mouseleave", () =>
+              setHoveredId((current) =>
+                current === person.id ? null : current,
+              ),
+            );
+            wrap.addEventListener("click", (event) => {
               event.preventDefault();
               event.stopPropagation();
               selectStory(person.id);
             });
-            return el;
+            return wrap;
           }}
-          onPointHover={(point) => {
-            const next = point as GlobePoint | null;
-            setHoveredId(next?.id ?? null);
-            if (containerRef.current) {
-              containerRef.current.style.cursor = next ? "pointer" : "grab";
-            }
-          }}
-          // Selection is handled by the HTML hit-targets only — a second
-          // onPointClick would toggle the panel closed on the same gesture.
           animateIn
         />
       ) : (
