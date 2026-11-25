@@ -24,13 +24,13 @@ export const interviews: Interview[] = [
     lat: 14.5995,
     lng: 120.9842,
     background:
-      "Filipino; parents speak Tagalog and are from the Philippines. Big family gatherings, Filipino food (egg rolls, spaghetti), and Christmas lit by a parol.",
+      "Emily is Filipino. Her parents speak Tagalog and are from the Philippines, and that line still runs through her everyday life. Home means big family gatherings that spill into the kitchen, trays of egg rolls and Filipino spaghetti, karaoke after dinner, and a Christmas season lit by a glowing parol in the window. Even with her parents apart, she moves between cultures without dropping either one.",
     traditions:
-      "Split between cultures with parents apart. Catholic mother, Tagalog at home, halo-halo, and hiding a pickle in the Christmas tree ($10 if you find it).",
+      "Her Catholic mother kept the faith practices close: Mass on holy days, novenas, and Tagalog prayers said half under the breath. At home she grew up with Tagalog woven into jokes, nicknames, and instructions from relatives. Halo-halo shows up when the weather turns hot. Simbang Gabi and Noche Buena still mark December. One Christmas tradition she loves is hiding a pickle in the tree ($10 if you find it), sitting beside the parol, family photos, and the smell of frying lumpia from the kitchen.",
     missingFromHistory:
-      "Filipiniana often draws from Western looks instead of Filipino ones. People assume Wasian identity, or that Filipino skin is always tan. Lighter skin gets treated as if it does not belong.",
+      "She notices how Filipiniana in media often draws from Western looks instead of Filipino ones. People assume she is Wasian, or that Filipino skin is always tan. Her lighter skin gets treated as if it does not belong. What gets left out is the ordinary persistence of Filipino households: bilingual love, Catholic ritual, and holiday light that does not need a textbook to be real.",
     takeaway:
-      "Filipino identity is not one shade or one storyline. Family tables and Christmas light hold history too.",
+      "Filipino identity is not one shade or one storyline. Family tables, Tagalog at home, and Christmas light hold history too.",
     themes: ["family", "language", "representation"],
   },
   {
@@ -41,13 +41,13 @@ export const interviews: Interview[] = [
     lat: 31.2304,
     lng: 121.4737,
     background:
-      "From China; came to the U.S. in sixth grade. Friends in China, Chinese shows, family and food there, and a purely Chinese school before the move.",
+      "Maggie is from Shanghai and came to the U.S. in sixth grade. Before the move she went to a purely Chinese school, kept lots of friends in China, watched Chinese shows after class, and lived inside a world of family dinners and good food. Crossing the ocean did not cut that thread. She still calls relatives, still thinks in Mandarin first for some feelings, and still treats Shanghai as a home she can return to in language and habit.",
     traditions:
-      "Speaks Mandarin. Lunar New Year and Mid-Autumn Festival. Birthday noodles. Chinese idioms. Kung pao chicken, dim sum, hot pot, egg fried rice, knife-cut noodles.",
+      "She speaks Mandarin every week with family. Lunar New Year means red envelopes, dumplings, house cleaning before the first day, and calls back to Shanghai. Mid-Autumn Festival brings mooncakes and the story of reunion under the same moon. Birthdays are marked with longevity noodles you try not to break. Chinese idioms still shape how she talks. In the kitchen the map of home stays clear: kung pao chicken, dim sum on weekends, hot pot when friends gather, egg fried rice for comfort, and knife-cut noodles when she wants the taste of northern streets.",
     missingFromHistory:
-      "School and media lean on communism and politics, or on celebrities and dramas. Ordinary Chinese childhoods rarely count as history.",
+      "School and media lean on communism and politics, or on celebrities and dramas. Ordinary Chinese childhoods like hers rarely count as history. The festivals, classroom songs, neighborhood markets, and birthday noodles get flattened into a headline or a stereotype.",
     takeaway:
-      "Chinese life is not only politics or the stereotype that everyone is “smart.” It is festivals, noodles, idioms, and the friends left behind.",
+      "Chinese life is not only politics or the stereotype that everyone is “smart.” It is festivals, noodles, idioms, and the friends and city left behind but never fully left.",
     themes: ["migration", "language", "food"],
   },
   {
@@ -58,13 +58,13 @@ export const interviews: Interview[] = [
     lat: 37.5665,
     lng: 126.978,
     background:
-      "Grew up around mostly white classmates with few chances to speak Korean outside home. UCLA has more Asians, and more room to breathe.",
+      "Gina grew up around mostly white classmates with few chances to speak Korean outside home, so home became the place culture stayed loud. Rice bowls, elder respect, and her dad’s history lessons made Korea feel close even when school did not. At UCLA she found more Asian faces and more room to breathe, then leaned harder into the practices she already knew: language, food rules, New Year blessings, and the stories her family refused to drop.",
     traditions:
-      "Food matters: rice, seaweed and soybean soups, kimchi. Bad luck if the soup sits on the left of the rice bowl. K-dramas helped with hearing and comprehending Korean. New Year meant $100.",
+      "Food is a daily map of home. Rice sits with seaweed soup, soybean soup, and other traditional Korean soups. Kimchi is non-negotiable. There is bad luck if you put the soup on the left of the rice bowl, and she still catches herself fixing the table when it looks wrong. Hearing Korean matters to her, so she watches K-dramas to keep comprehension sharp and talks with family whenever she can. Seollal brings sebae bows, New Year money ($100 in her house), and elders’ blessings. Chuseok means songpyeon and ancestor remembrance. Banchan covers the table on ordinary nights, not only holidays.",
     missingFromHistory:
-      "School covers the Korean War and Japanese colonization; media leans on K-pop or North Korea. Dad taught deeper history at home, but the connection still feels thin.",
+      "School covers the Korean War and Japanese colonization. Media leans on K-pop or North Korea. Her dad taught deeper history at home, the kind that does not fit a unit test. She used to feel less connected than she wanted. The more she keeps the language, the table rules, and those family lessons, the more Korea feels like something she practices, not only something she studies.",
     takeaway:
-      "Korean identity is not plastic-surgery jokes or idols alone. It is soup placement, language at home, and history fathers insist on telling.",
+      "Korean identity is not plastic-surgery jokes or idols alone. It is soup placement, language at home, New Year bows, and history fathers insist on telling.",
     themes: ["food", "language", "memory"],
   },
 ];
