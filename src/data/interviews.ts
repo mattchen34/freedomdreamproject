@@ -19,7 +19,7 @@ export const interviews: Interview[] = [
   {
     id: "filipino-1",
     name: "Emily Ayson",
-    place: "Philippines / California",
+    place: "Philippines",
     country: "Philippines",
     lat: 14.5995,
     lng: 120.9842,
@@ -36,7 +36,7 @@ export const interviews: Interview[] = [
   {
     id: "chinese-1",
     name: "Maggie Ju",
-    place: "Shanghai / United States",
+    place: "China",
     country: "China",
     lat: 31.2304,
     lng: 121.4737,
@@ -53,7 +53,7 @@ export const interviews: Interview[] = [
   {
     id: "korean-1",
     name: "Gina Namkung",
-    place: "Korea / Los Angeles",
+    place: "South Korea",
     country: "South Korea",
     lat: 37.5665,
     lng: 126.978,
@@ -66,5 +66,59 @@ export const interviews: Interview[] = [
     takeaway:
       "Korean identity is not plastic-surgery jokes or idols alone. It is soup placement, language at home, New Year bows, and history fathers insist on telling.",
     themes: ["food", "language", "memory"],
+  },
+  {
+    id: "india-1",
+    name: "Dheeraj Koppu",
+    place: "India",
+    country: "India",
+    // Visakhapatnam: coastal Andhra, less mapped-to-death than Delhi/Mumbai
+    lat: 17.6868,
+    lng: 83.2185,
+    background:
+      "Dheeraj’s family is Telugu, with roots along the Andhra coast near Visakhapatnam. He grew up hearing stories about the harbor, temple trips to Tirupati, and summers sticky with humidity and mangoes. Even after moving for school, he kept the coast in his head: Saturday calls in Telugu, cricket scores from cousins, and the certainty that home is a language as much as a place.",
+    traditions:
+      "Telugu fills the house when relatives visit. Ugadi marks the new year with mango-fish pickle and a bitter-sweet ugadi pachadi that is supposed to taste like a whole year in one bite. Sankranti means kite talk and sesame sweets. On ordinary weeks his family still plates rice with sambar or rasam, homemade pickle, and curd. He touches elders’ feet at big gatherings, waits for them to eat first, and helps with festival oil lamps when his aunt insists the house needs light.",
+    missingFromHistory:
+      "School chapters often jump from ancient empires to colonial rule and leave living coastal Andhra as a blur. Media leans on tech-city stereotypes or poverty montages. The Telugu he speaks at home, the harbor city his grandparents describe, and the small festival rules his family keeps rarely show up as history that counts.",
+    takeaway:
+      "India is not one accent or one skyline. A Telugu kitchen, Ugadi’s bitter-sweet bite, and a coastal city most textbooks skip are history too.",
+    themes: ["language", "festival", "region"],
+  },
+  {
+    id: "peru-1",
+    name: "Raymond Chavez",
+    place: "Peru",
+    country: "Peru",
+    // Cusco: Andean highland city with deep living tradition
+    lat: -13.5319,
+    lng: -71.9675,
+    background:
+      "Raymond’s family lines run through Cusco and the highlands around it. He grew up with Spanish at school and Quechua words at the edges of family talk, especially from older relatives who still name mountains like people. Home is altitude in the lungs, plaza Sundays, and the feeling that the Andes are not a postcard but a set of obligations to family and place.",
+    traditions:
+      "Inti Raymi and Corpus Christi still structure the year in family stories, even when he cannot attend. Everyday practice is quieter: coca tea when someone feels the altitude in a story, roasted corn and cheese on the table, aji de gallina or lomo saltado when there is money and time, and quinoa dishes his mom treats as ordinary rather than trendy. He helps set up ofrendas for family remembrances, crosses himself the way his grandmother taught, and keeps feast days marked on the kitchen calendar.",
+    missingFromHistory:
+      "Classroom maps often freeze Peru in conquest and independence, then skip to tourism. Quechua-speaking relatives, highland feast cycles, and the way Cusco families hold both Catholic and Andean memory get reduced to ruins and costumes. He wants people to see a living city, not only Inca stone.",
+    takeaway:
+      "Peru is not only ruins for visitors. Family Spanish, Quechua leftovers in conversation, and highland feast days are a history you practice.",
+    themes: ["andes", "memory", "language"],
+  },
+  {
+    id: "ghana-1",
+    name: "Joey Sanders",
+    place: "Ghana",
+    country: "Ghana",
+    // Kumasi: Ashanti heartland, distinct from Accra-centric stories
+    lat: 6.6885,
+    lng: -1.6244,
+    background:
+      "Joey’s mother is Ghanaian, with family ties to Kumasi in the Ashanti Region. He grew up in the U.S. with a last name that makes people guess wrong, then surprised them when Ghana showed up in the food, the phone calls, and the way elders were greeted. Kumasi is the place his mom still calls “home home,” the city behind the stories about markets, brass, and Sunday outfits that take an hour to put on.",
+    traditions:
+      "Twi phrases open and close conversations with his mom and aunties. Sundays can mean church plus jollof, kelewele, or light soup with fufu when someone has the energy to pound or the money to buy it right. Homowo and other festival talk fills August family chats, and Independence Day gets a flag on the porch. He learned early to greet elders first, use both hands when offering something important, and dress up for naming ceremonies and funerals that feel as serious as weddings.",
+    missingFromHistory:
+      "School units may mention Ghana for independence or for the slave castles on the coast, then move on. Kumasi’s Ashanti history, market culture, and the everyday discipline of greeting and care rarely appear. People hear his name and do not expect Ghana. He wants the country attached to living families, not only to a single chapter on colonialism.",
+    takeaway:
+      "Ghana is not a single coastal postcard. Kumasi kitchens, Twi greetings, and respect for elders are history that travels with a family.",
+    themes: ["diaspora", "respect", "food"],
   },
 ];
