@@ -43,6 +43,12 @@ export function StoryGlobe({
     return () => observer.disconnect();
   }, []);
 
+  // Camera moves HTML hit-targets out from under the cursor, so mouseleave
+  // can be missed — clear sticky hover whenever a story is closed.
+  useEffect(() => {
+    if (!selectedId) setHoveredId(null);
+  }, [selectedId]);
+
   useEffect(() => {
     const globe = globeRef.current;
     if (!globe) return;
@@ -147,6 +153,8 @@ export function StoryGlobe({
             );
             el.addEventListener("click", (event) => {
               event.stopPropagation();
+              // Drop hover before selection so close→null reliably resumes spin.
+              setHoveredId(null);
               onSelect(person.id);
             });
             return el;
@@ -160,7 +168,9 @@ export function StoryGlobe({
           }}
           onPointClick={(point) => {
             const next = point as GlobePoint;
-            if (next?.id) onSelect(next.id);
+            if (!next?.id) return;
+            setHoveredId(null);
+            onSelect(next.id);
           }}
           animateIn
         />
