@@ -29,9 +29,9 @@ export function MapExperience() {
       <div className="atlas-glow pointer-events-none absolute inset-0" aria-hidden />
       <div className="atlas-grain pointer-events-none absolute inset-0 opacity-40" aria-hidden />
 
-      <header className="pointer-events-none absolute inset-x-0 top-0 z-10 px-5 pt-6 sm:px-8 sm:pt-8">
+      <header className="pointer-events-none absolute inset-x-0 top-0 z-10 bg-gradient-to-b from-[var(--atlas-ocean)]/90 via-[var(--atlas-ocean)]/45 to-transparent px-5 pt-6 pb-16 sm:px-8 sm:pt-8">
         <div className="pointer-events-auto max-w-xl animate-fade-up">
-          <p className="font-display text-4xl tracking-tight text-[var(--atlas-foam)] sm:text-5xl md:text-6xl">
+          <p className="font-display text-4xl tracking-tight text-[var(--atlas-foam)] drop-shadow-[0_2px_12px_rgba(8,32,40,0.45)] sm:text-5xl md:text-6xl">
             Interview Atlas
           </p>
           <p className="mt-3 max-w-md text-sm leading-relaxed text-[var(--atlas-mist)] sm:text-base">

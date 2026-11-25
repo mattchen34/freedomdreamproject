@@ -34,7 +34,7 @@ export function WorldMap({ interviews, selectedId, onSelect }: WorldMapProps) {
     <div className="absolute inset-0 h-full w-full">
       <ComposableMap
         projection="geoEqualEarth"
-        projectionConfig={{ scale: 185, center: [0, 8] }}
+        projectionConfig={{ scale: 165, center: [10, 8] }}
         className="h-full w-full"
         style={{ width: "100%", height: "100%" }}
       >
@@ -87,12 +87,15 @@ export function WorldMap({ interviews, selectedId, onSelect }: WorldMapProps) {
                 <g
                   className="cursor-pointer"
                   onClick={() => onSelect(person.id)}
-                  style={{
-                    transformOrigin: "center",
-                    transition: "transform 220ms ease",
-                    transform: isSelected ? "scale(1.25)" : "scale(1)",
-                  }}
                 >
+                  {isSelected ? (
+                    <circle
+                      r={14}
+                      fill="var(--atlas-marker)"
+                      opacity={0.22}
+                      pointerEvents="none"
+                    />
+                  ) : null}
                   <circle
                     r={isSelected ? 9 : 7}
                     fill="var(--atlas-marker)"
