@@ -21,7 +21,7 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "Living Atlas",
   description:
-    "A spinning globe of underrepresented stories—preserving voices official history leaves out.",
+    "A spinning globe of underrepresented stories, preserving voices official history leaves out.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
