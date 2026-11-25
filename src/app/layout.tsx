@@ -19,9 +19,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Interview Atlas",
+  title: "Living Atlas",
   description:
-    "Interactive world map of people’s backgrounds from class interviews.",
+    "A spinning globe of underrepresented stories—preserving voices official history leaves out.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

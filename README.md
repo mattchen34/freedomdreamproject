@@ -1,12 +1,14 @@
-# Interview Atlas
+# Living Atlas
 
-Interactive world map for a class project: plot people you interviewed and share short backgrounds tied to place.
+Freedom dream project: an interactive **spinning globe** of people’s backgrounds so underrepresented stories can be seen, held, and shared—not only the stories of people in power.
+
+**Guiding question:** How can we preserve and honor the stories of underrepresented people when official history leaves them out?
 
 ## What you get
 
-- Pan and zoom world map (Equal Earth projection)
-- Sample interview pins you can click for a short story panel
-- Data file ready for your real interview notes
+- Auto-rotating 3D globe (drag to spin, scroll to zoom)
+- Story lights from interview notes plus composite placeholders
+- Detail panel with background, traditions, gaps in official history, and a takeaway
 
 ## Local development
 
@@ -15,30 +17,19 @@ npm install
 npm run dev
 ```
 
-Open the printed local URL (default port **3847**).
+Opens on port **3847**.
 
-## Add your interviews
+## Add or edit stories
 
-Edit `src/data/interviews.ts`. Each entry needs:
+Edit `src/data/interviews.ts`.
 
-| Field | Meaning |
+| Field | Use |
 | --- | --- |
-| `id` | Unique string |
-| `name` | Person’s name (or alias) |
-| `place` / `country` | Where their story is anchored |
-| `coordinates` | `[longitude, latitude]` |
-| `summary` | Short background from the interview |
-| `themes` | Tags shown in the detail panel |
+| `source: "interview-notes"` | Drafted from real interview answers |
+| `source: "composite"` | Made-up placeholder until a real interview lands |
+| `lat` / `lng` | Pin location on the globe |
+| `background`, `traditions`, `missingFromHistory`, `takeaway` | Mapped to your interview questions |
 
-## Deploy on Vercel
+## Deploy
 
-1. Push this repo to GitHub (use **Create repo** in Cursor if you have not yet).
-2. Import the repo in [Vercel](https://vercel.com/new).
-3. Framework preset: **Next.js** (auto-detected). Build command `npm run build`, output left default.
-4. Deploy. No env vars required for this base map.
-
-## Stack
-
-- Next.js (App Router) + TypeScript + Tailwind
-- `react-simple-maps` for the SVG world map
-- TopoJSON countries file in `public/countries-110m.json`
+Already set up for Vercel / Cursor hosting as a Next.js app. No secrets required for this base.

@@ -5,14 +5,14 @@ import { useState } from "react";
 import { InterviewPanel } from "@/components/InterviewPanel";
 import { interviews } from "@/data/interviews";
 
-const WorldMap = dynamic(
-  () => import("@/components/WorldMap").then((mod) => mod.WorldMap),
+const StoryGlobe = dynamic(
+  () => import("@/components/StoryGlobe").then((mod) => mod.StoryGlobe),
   {
     ssr: false,
     loading: () => (
       <div className="absolute inset-0 flex items-center justify-center">
         <p className="font-display text-lg text-[var(--atlas-mist)] animate-pulse">
-          Drawing the atlas…
+          Spinning the globe…
         </p>
       </div>
     ),
@@ -23,25 +23,39 @@ export function MapExperience() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selected =
     interviews.find((interview) => interview.id === selectedId) ?? null;
+  const interviewCount = interviews.filter(
+    (item) => item.source === "interview-notes",
+  ).length;
+  const compositeCount = interviews.length - interviewCount;
 
   return (
-    <div className="relative min-h-[100dvh] overflow-hidden bg-[var(--atlas-ocean)]">
+    <div className="relative min-h-[100dvh] overflow-hidden bg-[var(--atlas-ocean-deep)]">
       <div className="atlas-glow pointer-events-none absolute inset-0" aria-hidden />
-      <div className="atlas-grain pointer-events-none absolute inset-0 opacity-40" aria-hidden />
+      <div className="atlas-grain pointer-events-none absolute inset-0 opacity-30" aria-hidden />
 
-      <header className="pointer-events-none absolute inset-x-0 top-0 z-10 bg-gradient-to-b from-[var(--atlas-ocean)]/90 via-[var(--atlas-ocean)]/45 to-transparent px-5 pt-6 pb-16 sm:px-8 sm:pt-8">
-        <div className="pointer-events-auto max-w-xl animate-fade-up">
-          <p className="font-display text-4xl tracking-tight text-[var(--atlas-foam)] drop-shadow-[0_2px_12px_rgba(8,32,40,0.45)] sm:text-5xl md:text-6xl">
-            Interview Atlas
+      <header className="pointer-events-none absolute inset-x-0 top-0 z-10 bg-gradient-to-b from-[var(--atlas-ocean-deep)] via-[var(--atlas-ocean-deep)]/70 to-transparent px-5 pt-6 pb-20 sm:px-8 sm:pt-8">
+        <div className="pointer-events-auto max-w-2xl animate-fade-up">
+          <p className="text-[0.7rem] font-medium uppercase tracking-[0.22em] text-[var(--atlas-marker-soft)]">
+            Freedom dream project
           </p>
-          <p className="mt-3 max-w-md text-sm leading-relaxed text-[var(--atlas-mist)] sm:text-base">
-            An interactive map of people’s backgrounds from class interviews.
-            Drag to explore, then click a pin.
+          <h1 className="mt-2 font-display text-4xl tracking-tight text-[var(--atlas-foam)] sm:text-5xl md:text-6xl">
+            Living Atlas
+          </h1>
+          <p className="mt-3 max-w-xl text-sm leading-relaxed text-[var(--atlas-mist)] sm:text-base">
+            A spinning globe of stories official history leaves out—so every
+            community can be seen, held, and shared with pride.
+          </p>
+          <p className="mt-3 max-w-xl text-sm leading-relaxed text-[var(--atlas-foam)]/75 sm:text-[0.95rem]">
+            Guiding question:{" "}
+            <span className="text-[var(--atlas-foam)]">
+              How can we preserve and honor the stories of underrepresented
+              people when official history leaves them out?
+            </span>
           </p>
         </div>
       </header>
 
-      <WorldMap
+      <StoryGlobe
         interviews={interviews}
         selectedId={selectedId}
         onSelect={(id) =>
@@ -54,9 +68,10 @@ export function MapExperience() {
         onClose={() => setSelectedId(null)}
       />
 
-      <footer className="pointer-events-none absolute inset-x-0 bottom-0 z-10 px-5 pb-5 sm:px-8">
-        <p className="text-xs text-[var(--atlas-mist)]/80 sm:text-sm">
-          {interviews.length} sample voices · scroll to zoom · click a marker
+      <footer className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-[var(--atlas-ocean-deep)]/90 to-transparent px-5 pb-5 pt-10 sm:px-8">
+        <p className="text-xs text-[var(--atlas-mist)]/85 sm:text-sm">
+          {interviewCount} from interview notes · {compositeCount} composite
+          placeholders · drag to spin · click a light
         </p>
       </footer>
     </div>
