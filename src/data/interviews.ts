@@ -76,14 +76,14 @@ export const interviews: Interview[] = [
     lat: 17.6868,
     lng: 83.2185,
     background:
-      "Dheeraj’s family is Telugu, with roots along the Andhra coast near Visakhapatnam. He grew up hearing stories about the harbor, temple trips to Tirupati, and summers sticky with humidity and mangoes. Even after moving for school, he kept the coast in his head: Saturday calls in Telugu, cricket scores from cousins, and the certainty that home is a language as much as a place.",
+      "Dheeraj’s parents are from India, with family around Visakhapatnam, but he mostly grew up in American schools and English-first friend groups. India showed up at home more than at school: weekend calls with relatives, cricket on TV when his dad got sentimental, and summers that smelled like mangoes when someone visited with snacks from “back home.”",
     traditions:
-      "Telugu fills the house when relatives visit. Ugadi marks the new year with mango-fish pickle and a bitter-sweet ugadi pachadi that is supposed to taste like a whole year in one bite. Sankranti means kite talk and sesame sweets. On ordinary weeks his family still plates rice with sambar or rasam, homemade pickle, and curd. He touches elders’ feet at big gatherings, waits for them to eat first, and helps with festival oil lamps when his aunt insists the house needs light.",
+      "He understands more Telugu than he comfortably speaks, though it comes back when grandparents are on the phone. Big holidays mean nicer clothes, a plate of rice with sambar or rasam, store-bought sweets, and a video call if nobody could fly. Diwali gets candles on the counter. Most weeks, though, culture looks like leftovers in the fridge, Spotify playlists his mom puts on while cooking, and saying yes when aunties ask if he still remembers how to greet elders properly.",
     missingFromHistory:
-      "School chapters often jump from ancient empires to colonial rule and leave living coastal Andhra as a blur. Media leans on tech-city stereotypes or poverty montages. The Telugu he speaks at home, the harbor city his grandparents describe, and the small festival rules his family keeps rarely show up as history that counts.",
+      "In class, India often arrives as empires, colonialism, or tech stereotypes. His version is quieter and more mixed: an American kid with Indian parents, a coastal city he has visited but does not live in, and traditions that show up hardest on holidays instead of every hour of the day.",
     takeaway:
-      "India is not one accent or one skyline. A Telugu kitchen, Ugadi’s bitter-sweet bite, and a coastal city most textbooks skip are history too.",
-    themes: ["language", "festival", "region"],
+      "Indian identity is not only temples and textbooks. Sometimes it is weekend calls, holiday food, and a hometown your family still points to on the map.",
+    themes: ["family", "language", "food"],
   },
   {
     id: "peru-1",
@@ -94,14 +94,14 @@ export const interviews: Interview[] = [
     lat: -13.5319,
     lng: -71.9675,
     background:
-      "Raymond’s family lines run through Cusco and the highlands around it. He grew up with Spanish at school and Quechua words at the edges of family talk, especially from older relatives who still name mountains like people. Home is altitude in the lungs, plaza Sundays, and the feeling that the Andes are not a postcard but a set of obligations to family and place.",
+      "Raymond’s family is Peruvian, with older relatives who still talk about Cusco like it is the center of the world. He grew up mostly speaking English outside the house and Spanish at home when his parents wanted him to “not lose it.” Peru was family stories, soccer arguments, and food more than a daily highland life he lived himself.",
     traditions:
-      "Inti Raymi and Corpus Christi still structure the year in family stories, even when he cannot attend. Everyday practice is quieter: coca tea when someone feels the altitude in a story, roasted corn and cheese on the table, aji de gallina or lomo saltado when there is money and time, and quinoa dishes his mom treats as ordinary rather than trendy. He helps set up ofrendas for family remembrances, crosses himself the way his grandmother taught, and keeps feast days marked on the kitchen calendar.",
+      "Spanish still comes out with his parents, especially when they are annoyed or telling a long story. Holidays mean pollo a la brasa if they can find it, Inca Kola if someone remembered to buy it, and a Catholic Mass his grandmother would approve of. He knows a few Quechua words from older relatives, but not enough to hold a conversation. The traditions that stuck are the easy ones to keep in the U.S.: family barbecues with Peruvian seasoning, crossing himself the way he was taught, and sending photos back when something good happens.",
     missingFromHistory:
-      "Classroom maps often freeze Peru in conquest and independence, then skip to tourism. Quechua-speaking relatives, highland feast cycles, and the way Cusco families hold both Catholic and Andean memory get reduced to ruins and costumes. He wants people to see a living city, not only Inca stone.",
+      "School usually frames Peru through conquest, independence, or Machu Picchu tourism. His life is more ordinary diaspora: bilingual parents, a last name people read as Mexican by default, and a Cusco his family loves but he only knows in pieces.",
     takeaway:
-      "Peru is not only ruins for visitors. Family Spanish, Quechua leftovers in conversation, and highland feast days are a history you practice.",
-    themes: ["andes", "memory", "language"],
+      "Peru is not only ruins on a poster. For him it is Spanish at home, holiday food, and a city his family refuses to let him forget.",
+    themes: ["family", "language", "food"],
   },
   {
     id: "ghana-1",
@@ -112,13 +112,13 @@ export const interviews: Interview[] = [
     lat: 6.6885,
     lng: -1.6244,
     background:
-      "Joey’s mother is Ghanaian, with family ties to Kumasi in the Ashanti Region. He grew up in the U.S. with a last name that makes people guess wrong, then surprised them when Ghana showed up in the food, the phone calls, and the way elders were greeted. Kumasi is the place his mom still calls “home home,” the city behind the stories about markets, brass, and Sunday outfits that take an hour to put on.",
+      "Joey’s mom is from Ghana, around Kumasi, and his last name makes people assume a totally different story until they hear her accent on speakerphone. He grew up in the U.S. feeling mostly American day to day, with Ghana arriving through his mom’s kitchen, church friends, and relatives who visit with too many snacks and strong opinions.",
     traditions:
-      "Twi phrases open and close conversations with his mom and aunties. Sundays can mean church plus jollof, kelewele, or light soup with fufu when someone has the energy to pound or the money to buy it right. Homowo and other festival talk fills August family chats, and Independence Day gets a flag on the porch. He learned early to greet elders first, use both hands when offering something important, and dress up for naming ceremonies and funerals that feel as serious as weddings.",
+      "He knows a handful of Twi greetings and the important rule about respecting elders, even when he fumbles the words. Sundays sometimes mean church and jollof or kelewele if his mom has time. Bigger family events get nicer clothes and longer prayers. He is more consistent with the food and the phone calls than with every ceremony, but he still shows up when his mom says it matters.",
     missingFromHistory:
-      "School units may mention Ghana for independence or for the slave castles on the coast, then move on. Kumasi’s Ashanti history, market culture, and the everyday discipline of greeting and care rarely appear. People hear his name and do not expect Ghana. He wants the country attached to living families, not only to a single chapter on colonialism.",
+      "School may mention Ghana for independence or coastal castles, then move on. People hear “Sanders” and do not picture Kumasi. What gets skipped is the mixed middle a lot of kids live in: American school culture on weekdays, Ghanaian food and family rules at home, and a country you belong to even if you cannot speak every language fluently.",
     takeaway:
-      "Ghana is not a single coastal postcard. Kumasi kitchens, Twi greetings, and respect for elders are history that travels with a family.",
-    themes: ["diaspora", "respect", "food"],
+      "Ghana is not only a chapter on colonialism. Sometimes it is jollof on Sunday, a mom’s accent on the phone, and a hometown you carry by family.",
+    themes: ["diaspora", "family", "food"],
   },
 ];
