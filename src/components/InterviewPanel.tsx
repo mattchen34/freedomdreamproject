@@ -23,12 +23,7 @@ export function InterviewPanel({ interview, onClose }: InterviewPanelProps) {
         <div className="pointer-events-auto flex max-h-[min(72vh,36rem)] flex-col overflow-hidden rounded-2xl border border-white/15 bg-[color-mix(in_oklab,var(--atlas-ink)_90%,transparent)] text-[var(--atlas-foam)] shadow-[0_24px_60px_-28px_rgba(8,28,36,0.75)] backdrop-blur-md">
           <div className="flex items-start justify-between gap-3 border-b border-white/10 px-5 py-4">
             <div>
-              <p className="text-[0.65rem] font-medium uppercase tracking-[0.18em] text-[var(--atlas-marker-soft)]">
-                {interview.source === "interview-notes"
-                  ? "From interview notes"
-                  : "Composite portrait"}
-              </p>
-              <p className="mt-1 font-display text-2xl leading-tight tracking-tight">
+              <p className="font-display text-2xl leading-tight tracking-tight">
                 {interview.name}
               </p>
               <p className="mt-1 text-sm text-[var(--atlas-mist)]">
@@ -72,16 +67,6 @@ export function InterviewPanel({ interview, onClose }: InterviewPanelProps) {
                 </li>
               ))}
             </ul>
-            {interview.source === "composite" ? (
-              <p className="text-xs text-[var(--atlas-mist)]/80">
-                Placeholder story while more interviews are finished—swap it
-                for a real voice in{" "}
-                <code className="rounded bg-white/10 px-1 py-0.5 text-[0.7rem]">
-                  src/data/interviews.ts
-                </code>
-                .
-              </p>
-            ) : null}
           </div>
         </div>
       ) : null}

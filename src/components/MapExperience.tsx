@@ -23,10 +23,6 @@ export function MapExperience() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selected =
     interviews.find((interview) => interview.id === selectedId) ?? null;
-  const interviewCount = interviews.filter(
-    (item) => item.source === "interview-notes",
-  ).length;
-  const compositeCount = interviews.length - interviewCount;
 
   return (
     <div className="relative min-h-[100dvh] overflow-hidden bg-[var(--atlas-ocean-deep)]">
@@ -68,8 +64,7 @@ export function MapExperience() {
 
       <footer className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-[var(--atlas-ocean-deep)]/90 to-transparent px-5 pb-5 pt-10 sm:px-8">
         <p className="text-xs text-[var(--atlas-mist)]/85 sm:text-sm">
-          {interviewCount} from interview notes · {compositeCount} composite
-          placeholders · drag to spin · click a light
+          {interviews.length} stories · drag to spin · click a light
         </p>
       </footer>
     </div>
