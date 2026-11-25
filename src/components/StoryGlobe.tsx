@@ -15,12 +15,9 @@ type GlobePoint = Interview & {
   color: string;
 };
 
-const EARTH_TEXTURE =
-  "//cdn.jsdelivr.net/npm/three-globe/example/img/earth-blue-marble.jpg";
-const BUMP_TEXTURE =
-  "//cdn.jsdelivr.net/npm/three-globe/example/img/earth-topology.png";
-const BACKGROUND_TEXTURE =
-  "//cdn.jsdelivr.net/npm/three-globe/example/img/night-sky.png";
+const EARTH_TEXTURE = "/globe/earth-blue-marble.jpg";
+const BUMP_TEXTURE = "/globe/earth-topology.png";
+const BACKGROUND_TEXTURE = "/globe/night-sky.png";
 
 export function StoryGlobe({
   interviews,
