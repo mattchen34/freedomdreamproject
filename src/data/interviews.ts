@@ -18,7 +18,7 @@ export type Interview = {
 export const interviews: Interview[] = [
   {
     id: "filipino-1",
-    name: "Filipino",
+    name: "Emily Ayson",
     place: "Philippines / California",
     country: "Philippines",
     lat: 14.5995,
@@ -35,11 +35,11 @@ export const interviews: Interview[] = [
   },
   {
     id: "chinese-1",
-    name: "Chinese",
-    place: "China / United States",
+    name: "Maggie Ju",
+    place: "Shanghai / United States",
     country: "China",
-    lat: 30.5728,
-    lng: 104.0668,
+    lat: 31.2304,
+    lng: 121.4737,
     background:
       "From China; came to the U.S. in sixth grade. Friends in China, Chinese shows, family and food there, and a purely Chinese school before the move.",
     traditions:
@@ -52,7 +52,7 @@ export const interviews: Interview[] = [
   },
   {
     id: "korean-1",
-    name: "Korean",
+    name: "Gina Namkung",
     place: "Korea / Los Angeles",
     country: "South Korea",
     lat: 37.5665,
