@@ -47,12 +47,13 @@ export function StoryGlobe({
     const globe = globeRef.current;
     if (!globe) return;
 
-    globe.controls().autoRotate = !selectedId;
-    globe.controls().autoRotateSpeed = 0.55;
+    const pause = Boolean(selectedId || hoveredId);
+    globe.controls().autoRotate = !pause;
+    globe.controls().autoRotateSpeed = 0.4;
     globe.controls().enableZoom = true;
     globe.controls().minDistance = 140;
     globe.controls().maxDistance = 420;
-  }, [selectedId, dims.width]);
+  }, [selectedId, hoveredId, dims.width]);
 
   useEffect(() => {
     const globe = globeRef.current;
@@ -72,10 +73,23 @@ export function StoryGlobe({
         const active = person.id === selectedId || person.id === hoveredId;
         return {
           ...person,
-          size: active ? 0.55 : 0.32,
+          size: active ? 1.35 : 0.95,
           color: active ? "#ff8f7a" : "#e85d4c",
         };
       }),
+    [interviews, selectedId, hoveredId],
+  );
+
+  const rings = useMemo(
+    () =>
+      interviews
+        .filter((person) => person.id === selectedId || person.id === hoveredId)
+        .map((person) => ({
+          ...person,
+          maxR: 3.2,
+          propagationSpeed: 2.4,
+          repeatPeriod: 1200,
+        })),
     [interviews, selectedId, hoveredId],
   );
 
@@ -94,10 +108,49 @@ export function StoryGlobe({
           pointsData={points}
           pointLat="lat"
           pointLng="lng"
-          pointAltitude={0.01}
+          pointAltitude={0.02}
           pointRadius="size"
           pointColor="color"
+          pointLabel={(d) => {
+            const person = d as GlobePoint;
+            return `${person.name} — ${person.place}`;
+          }}
           pointsMerge={false}
+          ringsData={rings}
+          ringLat="lat"
+          ringLng="lng"
+          ringColor={() => "rgba(232, 93, 76, 0.55)"}
+          ringMaxRadius="maxR"
+          ringPropagationSpeed="propagationSpeed"
+          ringRepeatPeriod="repeatPeriod"
+          htmlElementsData={interviews}
+          htmlLat="lat"
+          htmlLng="lng"
+          htmlAltitude={0.03}
+          htmlElement={(d) => {
+            const person = d as Interview;
+            const el = document.createElement("button");
+            el.type = "button";
+            el.title = `${person.name} — ${person.place}`;
+            el.setAttribute("aria-label", `Open story for ${person.name}`);
+            el.style.width = "28px";
+            el.style.height = "28px";
+            el.style.borderRadius = "999px";
+            el.style.border = "0";
+            el.style.background = "transparent";
+            el.style.cursor = "pointer";
+            el.style.transform = "translate(-50%, -50%)";
+            el.style.pointerEvents = "auto";
+            el.addEventListener("mouseenter", () => setHoveredId(person.id));
+            el.addEventListener("mouseleave", () =>
+              setHoveredId((current) => (current === person.id ? null : current)),
+            );
+            el.addEventListener("click", (event) => {
+              event.stopPropagation();
+              onSelect(person.id);
+            });
+            return el;
+          }}
           onPointHover={(point) => {
             const next = point as GlobePoint | null;
             setHoveredId(next?.id ?? null);
