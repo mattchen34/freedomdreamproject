@@ -58,9 +58,7 @@ export function MapExperience() {
       <StoryGlobe
         interviews={interviews}
         selectedId={selectedId}
-        onSelect={(id) =>
-          setSelectedId((current) => (current === id ? null : id))
-        }
+        onSelect={setSelectedId}
       />
 
       <InterviewPanel

@@ -7,7 +7,7 @@ import type { Interview } from "@/data/interviews";
 type StoryGlobeProps = {
   interviews: Interview[];
   selectedId: string | null;
-  onSelect: (id: string) => void;
+  onSelect: (id: string | null) => void;
 };
 
 type GlobePoint = Interview & {
@@ -26,8 +26,22 @@ export function StoryGlobe({
 }: StoryGlobeProps) {
   const globeRef = useRef<GlobeMethods | undefined>(undefined);
   const containerRef = useRef<HTMLDivElement>(null);
+  const lastSelectAt = useRef(0);
+  const selectedIdRef = useRef(selectedId);
+  const onSelectRef = useRef(onSelect);
+  selectedIdRef.current = selectedId;
+  onSelectRef.current = onSelect;
   const [dims, setDims] = useState({ width: 0, height: 0 });
   const [hoveredId, setHoveredId] = useState<string | null>(null);
+
+  const selectStory = (id: string) => {
+    // Guard against duplicate handlers firing for one gesture.
+    const now = performance.now();
+    if (now - lastSelectAt.current < 300) return;
+    lastSelectAt.current = now;
+    setHoveredId(null);
+    onSelectRef.current(selectedIdRef.current === id ? null : id);
+  };
 
   useEffect(() => {
     const node = containerRef.current;
@@ -152,10 +166,9 @@ export function StoryGlobe({
               setHoveredId((current) => (current === person.id ? null : current)),
             );
             el.addEventListener("click", (event) => {
+              event.preventDefault();
               event.stopPropagation();
-              // Drop hover before selection so close→null reliably resumes spin.
-              setHoveredId(null);
-              onSelect(person.id);
+              selectStory(person.id);
             });
             return el;
           }}
@@ -166,12 +179,8 @@ export function StoryGlobe({
               containerRef.current.style.cursor = next ? "pointer" : "grab";
             }
           }}
-          onPointClick={(point) => {
-            const next = point as GlobePoint;
-            if (!next?.id) return;
-            setHoveredId(null);
-            onSelect(next.id);
-          }}
+          // Selection is handled by the HTML hit-targets only — a second
+          // onPointClick would toggle the panel closed on the same gesture.
           animateIn
         />
       ) : (
