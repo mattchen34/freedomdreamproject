@@ -1,9 +1,13 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { useState } from "react";
 import { InterviewPanel } from "@/components/InterviewPanel";
+import { buttonVariants } from "@/components/ui/button";
 import { interviews } from "@/data/interviews";
+import { cn } from "@/lib/utils";
+import { Presentation } from "lucide-react";
 
 const StoryGlobe = dynamic(
   () => import("@/components/StoryGlobe").then((mod) => mod.StoryGlobe),
@@ -48,6 +52,16 @@ export function MapExperience() {
               people when official history leaves them out?
             </span>
           </p>
+          <Link
+            href="/slides"
+            className={cn(
+              buttonVariants({ variant: "outline", size: "sm" }),
+              "mt-4 border-white/20 bg-white/5 text-[var(--atlas-foam)] hover:bg-white/10 hover:text-white",
+            )}
+          >
+            <Presentation data-icon="inline-start" />
+            Open project slides
+          </Link>
         </div>
       </header>
 
