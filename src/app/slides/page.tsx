@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { SlideDeck } from "@/components/SlideDeck";
 import { buttonVariants } from "@/components/ui/button";
+import { SLIDES_PDF_HREF } from "@/data/slides";
 import { cn } from "@/lib/utils";
-import { ArrowLeft, Download, ExternalLink } from "lucide-react";
+import { ArrowLeft, Download } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Freedom Dream Slides · Living Atlas",
   description:
     "Project slides for the Living Atlas freedom dream: preserving underrepresented stories.",
 };
-
-const SLIDES_HREF = "/freedom-dream-slides.pdf";
 
 export default function SlidesPage() {
   return (
@@ -39,7 +39,7 @@ export default function SlidesPage() {
             Back to globe
           </Link>
           <a
-            href={SLIDES_HREF}
+            href={SLIDES_PDF_HREF}
             download="Freedom-Dream-Slides.pdf"
             className={cn(
               buttonVariants({ variant: "outline" }),
@@ -49,33 +49,11 @@ export default function SlidesPage() {
             <Download data-icon="inline-start" />
             Download PDF
           </a>
-          <a
-            href={SLIDES_HREF}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={cn(
-              buttonVariants({ variant: "default" }),
-              "bg-[var(--atlas-marker)] text-[var(--atlas-foam)] hover:bg-[var(--atlas-marker)]/85",
-            )}
-          >
-            <ExternalLink data-icon="inline-start" />
-            Open full screen
-          </a>
         </div>
       </header>
 
       <main className="relative z-10 flex flex-1 flex-col px-4 py-4 sm:px-6 sm:py-6">
-        <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col overflow-hidden rounded-2xl border border-white/15 bg-[color-mix(in_oklab,var(--atlas-ink)_72%,transparent)] shadow-[0_24px_60px_-28px_rgba(8,28,36,0.75)] backdrop-blur-md">
-          <iframe
-            title="Freedom Dream project slides"
-            src={`${SLIDES_HREF}#view=FitH`}
-            className="min-h-[70dvh] w-full flex-1 bg-[var(--atlas-ocean)]"
-          />
-        </div>
-        <p className="mx-auto mt-3 max-w-6xl text-xs text-[var(--atlas-mist)] sm:text-sm">
-          If the preview looks blank on your phone, use Open full screen or
-          Download PDF.
-        </p>
+        <SlideDeck />
       </main>
     </div>
   );

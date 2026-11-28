@@ -12,7 +12,7 @@ Freedom dream project: an interactive **spinning globe** of people’s backgroun
 
 ## Project slides
 
-Open **/slides** in the app (or click **Open project slides** on the globe) to view the Freedom Dream PDF. The file lives at `public/freedom-dream-slides.pdf`.
+Open **/slides** in the app (or **Project slides** on the left of the globe). Slides render as images for phone and desktop; the PDF download is at `public/freedom-dream-slides.pdf`.
 
 ## Local development
 
