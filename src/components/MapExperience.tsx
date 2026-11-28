@@ -52,16 +52,6 @@ export function MapExperience() {
               people when official history leaves them out?
             </span>
           </p>
-          <Link
-            href="/slides"
-            className={cn(
-              buttonVariants({ variant: "outline", size: "sm" }),
-              "mt-4 border-white/20 bg-white/5 text-[var(--atlas-foam)] hover:bg-white/10 hover:text-white",
-            )}
-          >
-            <Presentation data-icon="inline-start" />
-            Open project slides
-          </Link>
         </div>
       </header>
 
@@ -70,6 +60,17 @@ export function MapExperience() {
         selectedId={selectedId}
         onSelect={setSelectedId}
       />
+
+      <Link
+        href="/slides"
+        className={cn(
+          buttonVariants({ variant: "outline", size: "sm" }),
+          "absolute top-1/2 left-4 z-20 -translate-y-1/2 border-white/20 bg-[color-mix(in_oklab,var(--atlas-ink)_78%,transparent)] text-[var(--atlas-foam)] shadow-[0_12px_32px_-16px_rgba(8,28,36,0.8)] backdrop-blur-md hover:bg-white/10 hover:text-white sm:left-6",
+        )}
+      >
+        <Presentation data-icon="inline-start" />
+        Project slides
+      </Link>
 
       <InterviewPanel
         interview={selected}
