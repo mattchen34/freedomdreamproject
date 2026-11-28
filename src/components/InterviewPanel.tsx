@@ -57,16 +57,6 @@ export function InterviewPanel({ interview, onClose }: InterviewPanelProps) {
                 {interview.takeaway}
               </p>
             </div>
-            <ul className="flex flex-wrap gap-2">
-              {interview.themes.map((theme) => (
-                <li
-                  key={theme}
-                  className="rounded-md bg-white/10 px-2.5 py-1 text-xs font-medium tracking-wide text-[var(--atlas-mist)]"
-                >
-                  {theme}
-                </li>
-              ))}
-            </ul>
           </div>
         </div>
       ) : null}

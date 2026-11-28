@@ -11,7 +11,6 @@ export type Interview = {
   traditions: string;
   missingFromHistory: string;
   takeaway: string;
-  themes: string[];
 };
 
 /** Stories drafted from Freedom Dream Project interview notes. */
@@ -31,7 +30,6 @@ export const interviews: Interview[] = [
       "She notices how Filipiniana in media often draws from Western looks instead of Filipino ones. People assume she is Wasian, or that Filipino skin is always tan. Her lighter skin gets treated as if it does not belong. What gets left out is the ordinary persistence of Filipino households: bilingual love, Catholic ritual, and holiday light that does not need a textbook to be real.",
     takeaway:
       "Filipino identity is not one shade or one storyline. Family tables, Tagalog at home, and Christmas light hold history too.",
-    themes: ["family", "language", "representation"],
   },
   {
     id: "chinese-1",
@@ -48,7 +46,6 @@ export const interviews: Interview[] = [
       "School and media lean on communism and politics, or on celebrities and dramas. Ordinary Chinese childhoods like hers rarely count as history. The festivals, classroom songs, neighborhood markets, and birthday noodles get flattened into a headline or a stereotype.",
     takeaway:
       "Chinese life is not only politics or the stereotype that everyone is “smart.” It is festivals, noodles, idioms, and the friends and city left behind but never fully left.",
-    themes: ["migration", "language", "food"],
   },
   {
     id: "korean-1",
@@ -65,7 +62,6 @@ export const interviews: Interview[] = [
       "School covers the Korean War and Japanese colonization. Media leans on K-pop or North Korea. Her dad taught deeper history at home, the kind that does not fit a unit test. She used to feel less connected than she wanted. The more she keeps the language, the table rules, and those family lessons, the more Korea feels like something she practices, not only something she studies.",
     takeaway:
       "Korean identity is not plastic-surgery jokes or idols alone. It is soup placement, language at home, New Year bows, and history fathers insist on telling.",
-    themes: ["food", "language", "memory"],
   },
   {
     id: "india-1",
@@ -83,7 +79,6 @@ export const interviews: Interview[] = [
       "In class, India often arrives as empires, colonialism, or tech stereotypes. His version is quieter and more mixed: an American kid with Indian parents, a coastal city he has visited but does not live in, and traditions that show up hardest on holidays instead of every hour of the day.",
     takeaway:
       "Indian identity is not only temples and textbooks. Sometimes it is weekend calls, holiday food, and a hometown your family still points to on the map.",
-    themes: ["family", "language", "food"],
   },
   {
     id: "peru-1",
@@ -101,7 +96,6 @@ export const interviews: Interview[] = [
       "School usually frames Peru through conquest, independence, or Machu Picchu tourism. His life is more ordinary diaspora: bilingual parents, a last name people read as Mexican by default, and a Cusco his family loves but he only knows in pieces.",
     takeaway:
       "Peru is not only ruins on a poster. For him it is Spanish at home, holiday food, and a city his family refuses to let him forget.",
-    themes: ["family", "language", "food"],
   },
   {
     id: "ghana-1",
@@ -119,6 +113,5 @@ export const interviews: Interview[] = [
       "School may mention Ghana for independence or coastal castles, then move on. People hear “Sanders” and do not picture Kumasi. What gets skipped is the mixed middle a lot of kids live in: American school culture on weekdays, Ghanaian food and family rules at home, and a country you belong to even if you cannot speak every language fluently.",
     takeaway:
       "Ghana is not only a chapter on colonialism. Sometimes it is jollof on Sunday, a mom’s accent on the phone, and a hometown you carry by family.",
-    themes: ["diaspora", "family", "food"],
   },
 ];
