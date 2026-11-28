@@ -1,13 +1,13 @@
 # Living Atlas
 
-Freedom dream project: an interactive **spinning globe** of people’s backgrounds so underrepresented stories can be seen, held, and shared—not only the stories of people in power.
+Freedom dream project: an interactive **spinning globe** of people’s backgrounds so underrepresented stories can be seen, held, and shared, not only the stories of people in power.
 
 **Guiding question:** How can we preserve and honor the stories of underrepresented people when official history leaves them out?
 
 ## What you get
 
 - Auto-rotating 3D globe (drag to spin, scroll to zoom)
-- Story lights from Freedom Dream interview notes
+- Story pins from Freedom Dream interviews
 - Detail panel with background, traditions, gaps in official history, and a takeaway
 
 ## Local development
@@ -25,10 +25,32 @@ Edit `src/data/interviews.ts`.
 
 | Field | Use |
 | --- | --- |
-| `name` / `place` | How the pin is labeled |
+| `name` / `place` | How the pin is labeled (`place` should be the country) |
 | `lat` / `lng` | Pin location on the globe |
 | `background`, `traditions`, `missingFromHistory`, `takeaway` | Mapped to your interview questions |
 
-## Deploy
+## Deploy on Vercel
 
-Already set up for Vercel / Cursor hosting as a Next.js app. No secrets required for this base.
+This is a standard Next.js app. No environment variables are required.
+
+### Option A: Import from GitHub (recommended)
+
+1. Put this project on **GitHub** (in Cursor, use **Create repo** if you do not have a GitHub remote yet, or create an empty repo at github.com and push `main`).
+2. Go to [vercel.com/new](https://vercel.com/new) and sign in with GitHub.
+3. **Import** the GitHub repo.
+4. Leave the defaults:
+   - Framework: **Next.js**
+   - Build command: `npm run build`
+   - Output: default
+5. Click **Deploy**. You will get a `*.vercel.app` URL when it finishes.
+
+Later pushes to `main` will auto-redeploy.
+
+### Option B: Vercel CLI
+
+```bash
+npm i -g vercel
+vercel login
+vercel
+vercel --prod
+```
