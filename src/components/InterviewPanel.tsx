@@ -59,14 +59,16 @@ export function InterviewPanel({ interview, onClose }: InterviewPanelProps) {
               label="Where history goes quiet"
               body={interview.missingFromHistory}
             />
-            <div className="rounded-xl border border-[var(--atlas-marker)]/35 bg-[var(--atlas-marker)]/10 px-3.5 py-3">
-              <p className="text-[0.65rem] font-medium uppercase tracking-[0.16em] text-[var(--atlas-marker-soft)]">
-                If you see this pin, take this with you
-              </p>
-              <p className="mt-2 text-[0.95rem] leading-relaxed text-[var(--atlas-foam)]">
-                {interview.takeaway}
-              </p>
-            </div>
+            {interview.takeaway.trim() ? (
+              <div className="rounded-xl border border-[var(--atlas-marker)]/35 bg-[var(--atlas-marker)]/10 px-3.5 py-3">
+                <p className="text-[0.65rem] font-medium uppercase tracking-[0.16em] text-[var(--atlas-marker-soft)]">
+                  If you see this pin, take this with you
+                </p>
+                <p className="mt-2 text-[0.95rem] leading-relaxed text-[var(--atlas-foam)]">
+                  {interview.takeaway}
+                </p>
+              </div>
+            ) : null}
           </div>
         </div>
       ) : null}
@@ -75,6 +77,7 @@ export function InterviewPanel({ interview, onClose }: InterviewPanelProps) {
 }
 
 function StoryBlock({ label, body }: { label: string; body: string }) {
+  if (!body.trim()) return null;
   return (
     <div>
       <p className="text-[0.65rem] font-medium uppercase tracking-[0.16em] text-[var(--atlas-mist)]">

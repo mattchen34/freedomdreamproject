@@ -183,15 +183,34 @@ export function StoryGlobe({
   }, [placeMode]);
 
   useEffect(() => {
-    const globe = globeRef.current;
-    if (!globe) return;
+    let cancelled = false;
+    let tries = 0;
 
-    const pause = Boolean(selectedId || hoveredId || placeMode);
-    globe.controls().autoRotate = !pause;
-    globe.controls().autoRotateSpeed = 0.35;
-    globe.controls().enableZoom = true;
-    globe.controls().minDistance = 140;
-    globe.controls().maxDistance = 420;
+    const apply = () => {
+      const globe = globeRef.current;
+      if (!globe) {
+        if (!cancelled && tries < 20) {
+          tries += 1;
+          window.setTimeout(apply, 50);
+        }
+        return;
+      }
+      const controls = globe.controls();
+      const pause = Boolean(selectedId || hoveredId || placeMode);
+      controls.autoRotate = !pause;
+      controls.autoRotateSpeed = pause ? 0 : 0.35;
+      controls.enableZoom = true;
+      controls.minDistance = 140;
+      controls.maxDistance = 420;
+    };
+
+    apply();
+    // Globe can recreate controls after pin/html updates; reassert briefly.
+    const interval = window.setInterval(apply, placeMode ? 200 : 800);
+    return () => {
+      cancelled = true;
+      window.clearInterval(interval);
+    };
   }, [selectedId, hoveredId, placeMode, dims.width]);
 
   useEffect(() => {
