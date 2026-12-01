@@ -4,20 +4,25 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { InterviewPanel } from "@/components/InterviewPanel";
+import { ManagePinsPanel } from "@/components/ManagePinsPanel";
 import { ShareStoryPanel } from "@/components/ShareStoryPanel";
 import { buttonVariants, Button } from "@/components/ui/button";
 import { interviews } from "@/data/interviews";
 import {
   emptyStoryDraft,
+  markStoryOwned,
   mergeStories,
   normalizeCommunityStory,
   readLocalCommunityStories,
+  storyToDraft,
+  unmarkStoryOwned,
+  withLocalPermissions,
   writeLocalCommunityStories,
   type CommunityStory,
   type StoryDraft,
 } from "@/lib/stories";
 import { cn } from "@/lib/utils";
-import { MapPinned, Presentation } from "lucide-react";
+import { ListFilter, MapPinned, Presentation } from "lucide-react";
 
 const StoryGlobe = dynamic(
   () => import("@/components/StoryGlobe").then((mod) => mod.StoryGlobe),
@@ -37,11 +42,14 @@ export function MapExperience() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [community, setCommunity] = useState<CommunityStory[]>([]);
   const [shareOpen, setShareOpen] = useState(false);
+  const [manageOpen, setManageOpen] = useState(false);
   const [placeMode, setPlaceMode] = useState(false);
   const [draft, setDraft] = useState<StoryDraft>(emptyStoryDraft);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [canModerate, setCanModerate] = useState(false);
 
   useEffect(() => {
-    const local = readLocalCommunityStories();
+    const local = withLocalPermissions(readLocalCommunityStories());
     setCommunity(local);
 
     let cancelled = false;
@@ -51,17 +59,29 @@ export function MapExperience() {
         if (!response.ok) return;
         const data = (await response.json()) as {
           stories?: CommunityStory[];
+          shared?: boolean;
+          canModerate?: boolean;
         };
+        if (cancelled) return;
+        setCanModerate(Boolean(data.canModerate));
+
         const remote = (data.stories ?? [])
           .map((item) => normalizeCommunityStory(item))
           .filter((item): item is CommunityStory => item !== null);
-        if (cancelled || remote.length === 0) return;
 
+        if (data.shared) {
+          const next = withLocalPermissions(remote);
+          setCommunity(next);
+          writeLocalCommunityStories(next);
+          return;
+        }
+
+        if (remote.length === 0) return;
         const byId = new Map<string, CommunityStory>();
         for (const story of [...local, ...remote]) {
           byId.set(story.id, story);
         }
-        const merged = Array.from(byId.values());
+        const merged = withLocalPermissions(Array.from(byId.values()));
         setCommunity(merged);
         writeLocalCommunityStories(merged);
       } catch {
@@ -89,23 +109,61 @@ export function MapExperience() {
 
   const openShare = () => {
     setSelectedId(null);
+    setManageOpen(false);
+    setEditingId(null);
+    setDraft(emptyStoryDraft());
     setShareOpen(true);
   };
 
   const closeShare = () => {
     setShareOpen(false);
     setPlaceMode(false);
+    setEditingId(null);
+  };
+
+  const openEdit = (story: CommunityStory) => {
+    setManageOpen(false);
+    setSelectedId(null);
+    setEditingId(story.id);
+    setDraft(storyToDraft(story));
+    setShareOpen(true);
   };
 
   const handleSaved = (story: CommunityStory) => {
+    markStoryOwned(story.id);
     setCommunity((current) => {
-      const next = [story, ...current.filter((item) => item.id !== story.id)];
+      const next = withLocalPermissions([
+        story,
+        ...current.filter((item) => item.id !== story.id),
+      ]);
       writeLocalCommunityStories(next);
       return next;
     });
     setShareOpen(false);
     setPlaceMode(false);
+    setEditingId(null);
     setSelectedId(story.id);
+  };
+
+  const deleteStory = async (id: string) => {
+    const response = await fetch(`/api/stories/${id}`, { method: "DELETE" });
+    if (!response.ok) {
+      const data = (await response.json().catch(() => ({}))) as {
+        error?: string;
+      };
+      // Local-only pins can still be removed from this browser.
+      if (response.status !== 404) {
+        throw new Error(data.error || "Could not delete pin.");
+      }
+    }
+    unmarkStoryOwned(id);
+    setCommunity((current) => {
+      const next = current.filter((item) => item.id !== id);
+      writeLocalCommunityStories(next);
+      return next;
+    });
+    if (selectedId === id) setSelectedId(null);
+    if (editingId === id) closeShare();
   };
 
   return (
@@ -140,7 +198,9 @@ export function MapExperience() {
         selectedId={selectedId}
         onSelect={(id) => {
           if (shareOpen) setShareOpen(false);
+          if (manageOpen) setManageOpen(false);
           setPlaceMode(false);
+          setEditingId(null);
           setSelectedId(id);
         }}
         placeMode={placeMode}
@@ -162,22 +222,41 @@ export function MapExperience() {
         Project slides
       </Link>
 
-      {!shareOpen ? (
-        <Button
-          type="button"
-          size="sm"
-          onClick={openShare}
-          className="absolute top-1/2 right-4 z-20 -translate-y-1/2 shadow-[0_12px_32px_-16px_rgba(8,28,36,0.8)] sm:right-6"
-        >
-          <MapPinned data-icon="inline-start" />
-          Add your story
-        </Button>
-      ) : null}
+      <div className="absolute top-1/2 right-4 z-20 flex -translate-y-1/2 flex-col gap-2 sm:right-6">
+        {!shareOpen && !manageOpen ? (
+          <Button
+            type="button"
+            size="sm"
+            onClick={openShare}
+            className="shadow-[0_12px_32px_-16px_rgba(8,28,36,0.8)]"
+          >
+            <MapPinned data-icon="inline-start" />
+            Add your story
+          </Button>
+        ) : null}
+        {canModerate && !shareOpen && !manageOpen ? (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              setSelectedId(null);
+              setShareOpen(false);
+              setManageOpen(true);
+            }}
+            className="border-white/20 bg-[color-mix(in_oklab,var(--atlas-ink)_78%,transparent)] text-[var(--atlas-foam)] shadow-[0_12px_32px_-16px_rgba(8,28,36,0.8)] backdrop-blur-md hover:bg-white/10 hover:text-white"
+          >
+            <ListFilter data-icon="inline-start" />
+            Manage pins
+          </Button>
+        ) : null}
+      </div>
 
       <ShareStoryPanel
         open={shareOpen}
         placeMode={placeMode}
         draft={draft}
+        editingId={editingId}
         onDraftChange={setDraft}
         onClose={closeShare}
         onStartPlace={() => {
@@ -188,9 +267,24 @@ export function MapExperience() {
         onSaved={handleSaved}
       />
 
+      <ManagePinsPanel
+        open={manageOpen}
+        stories={community}
+        onClose={() => setManageOpen(false)}
+        onDelete={deleteStory}
+        onSelect={(id) => {
+          setManageOpen(false);
+          setSelectedId(id);
+        }}
+      />
+
       <InterviewPanel
         interview={selected}
         onClose={() => setSelectedId(null)}
+        onEdit={openEdit}
+        onDelete={async (story) => {
+          await deleteStory(story.id);
+        }}
       />
 
       <footer className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-[var(--atlas-ocean-deep)]/90 to-transparent px-5 pb-5 pt-10 sm:px-8">

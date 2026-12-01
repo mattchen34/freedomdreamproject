@@ -14,6 +14,7 @@ type ShareStoryPanelProps = {
   open: boolean;
   placeMode: boolean;
   draft: StoryDraft;
+  editingId: string | null;
   onDraftChange: (draft: StoryDraft) => void;
   onClose: () => void;
   onStartPlace: () => void;
@@ -25,6 +26,7 @@ export function ShareStoryPanel({
   open,
   placeMode,
   draft,
+  editingId,
   onDraftChange,
   onClose,
   onStartPlace,
@@ -34,6 +36,7 @@ export function ShareStoryPanel({
   const [status, setStatus] = useState<"idle" | "saving" | "error">("idle");
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const isEditing = Boolean(editingId);
 
   useEffect(() => {
     if (!open) {
@@ -75,20 +78,26 @@ export function ShareStoryPanel({
       lng: draft.lng,
     };
 
+    const fallbackId = editingId ?? `community-${crypto.randomUUID()}`;
     let saved =
       normalizeCommunityStory({
         ...payload,
         lat: draft.lat ?? undefined,
         lng: draft.lng ?? undefined,
-        id: `community-${crypto.randomUUID()}`,
+        id: fallbackId,
+        canEdit: true,
+        canDelete: true,
       }) ?? null;
 
     try {
-      const response = await fetch("/api/stories", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
+      const response = await fetch(
+        isEditing ? `/api/stories/${editingId}` : "/api/stories",
+        {
+          method: isEditing ? "PATCH" : "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        },
+      );
       const data = (await response.json()) as {
         story?: CommunityStory;
         error?: string;
@@ -96,25 +105,42 @@ export function ShareStoryPanel({
       };
 
       if (response.ok && data.story) {
-        saved = normalizeCommunityStory(data.story);
+        saved = normalizeCommunityStory({
+          ...data.story,
+          canEdit: true,
+          canDelete: true,
+        });
         if (data.shared === false) {
           setNotice(
             "Saved on this device for now. Shared storage turns on when the app database is connected.",
           );
         }
-      } else if (data.story) {
-        saved = normalizeCommunityStory(data.story);
+      } else if (data.story && !isEditing) {
+        saved = normalizeCommunityStory({
+          ...data.story,
+          canEdit: true,
+          canDelete: true,
+        });
         setNotice(
           "Could not reach shared storage, so this pin stays on this browser.",
         );
       } else if (!response.ok) {
-        throw new Error(data.error || "Could not save your story.");
+        throw new Error(
+          data.error ||
+            (isEditing
+              ? "Could not update your story."
+              : "Could not save your story."),
+        );
       }
     } catch (err) {
-      if (!saved) {
+      if (!saved || isEditing) {
         setStatus("error");
         setError(
-          err instanceof Error ? err.message : "Could not save your story.",
+          err instanceof Error
+            ? err.message
+            : isEditing
+              ? "Could not update your story."
+              : "Could not save your story.",
         );
         return;
       }
@@ -129,7 +155,7 @@ export function ShareStoryPanel({
       return;
     }
 
-    onSaved(saved);
+    onSaved({ ...saved, canEdit: true, canDelete: true });
     onDraftChange(emptyStoryDraft());
     setStatus("idle");
   };
@@ -148,10 +174,12 @@ export function ShareStoryPanel({
           <div className="flex items-start justify-between gap-3 border-b border-white/10 px-5 py-4">
             <div>
               <p className="font-display text-2xl leading-tight tracking-tight">
-                Add your story
+                {isEditing ? "Edit your story" : "Add your story"}
               </p>
               <p className="mt-1 text-sm text-[var(--atlas-mist)]">
-                Share your history, then drop a pin where it belongs.
+                {isEditing
+                  ? "Update the text or move the pin, then save."
+                  : "Share your history, then drop a pin where it belongs."}
               </p>
             </div>
             <Button
@@ -282,7 +310,11 @@ export function ShareStoryPanel({
               disabled={!canSubmit || status === "saving"}
               className="w-full"
             >
-              {status === "saving" ? "Saving…" : "Add pin to the atlas"}
+              {status === "saving"
+                ? "Saving…"
+                : isEditing
+                  ? "Save changes"
+                  : "Add pin to the atlas"}
             </Button>
           </form>
         </div>

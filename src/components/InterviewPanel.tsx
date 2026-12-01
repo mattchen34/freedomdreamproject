@@ -1,20 +1,45 @@
 "use client";
 
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { Interview } from "@/data/interviews";
 import type { CommunityStory } from "@/lib/stories";
-import { X } from "lucide-react";
+import { Pencil, Trash2, X } from "lucide-react";
 
 type InterviewPanelProps = {
   interview: Interview | CommunityStory | null;
   onClose: () => void;
+  onEdit?: (story: CommunityStory) => void;
+  onDelete?: (story: CommunityStory) => Promise<void>;
 };
 
 function isCommunity(story: Interview | CommunityStory): story is CommunityStory {
   return "kind" in story && story.kind === "community";
 }
 
-export function InterviewPanel({ interview, onClose }: InterviewPanelProps) {
+export function InterviewPanel({
+  interview,
+  onClose,
+  onEdit,
+  onDelete,
+}: InterviewPanelProps) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const community = interview && isCommunity(interview) ? interview : null;
+
+  const handleDelete = async () => {
+    if (!community || !onDelete) return;
+    if (!window.confirm(`Delete the pin for ${community.name}?`)) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await onDelete(community);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not delete pin.");
+      setBusy(false);
+    }
+  };
+
   return (
     <aside
       className={`pointer-events-none absolute inset-x-4 bottom-4 z-20 mx-auto w-auto max-w-lg transition-all duration-500 ease-out sm:inset-x-auto sm:right-6 sm:bottom-6 sm:top-24 sm:mx-0 sm:w-[26rem] ${
@@ -34,7 +59,7 @@ export function InterviewPanel({ interview, onClose }: InterviewPanelProps) {
               <p className="mt-1 text-sm text-[var(--atlas-mist)]">
                 {interview.place}
               </p>
-              {isCommunity(interview) ? (
+              {community ? (
                 <p className="mt-2 text-[0.65rem] font-medium uppercase tracking-[0.16em] text-[#a8d8cb]">
                   Community pin
                 </p>
@@ -68,6 +93,42 @@ export function InterviewPanel({ interview, onClose }: InterviewPanelProps) {
                   {interview.takeaway}
                 </p>
               </div>
+            ) : null}
+
+            {community && (community.canEdit || community.canDelete) ? (
+              <div className="flex flex-wrap gap-2 border-t border-white/10 pt-4">
+                {community.canEdit && onEdit ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => onEdit(community)}
+                    className="border-white/20 bg-transparent text-[var(--atlas-foam)] hover:bg-white/10 hover:text-white"
+                  >
+                    <Pencil data-icon="inline-start" />
+                    Edit
+                  </Button>
+                ) : null}
+                {community.canDelete && onDelete ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={busy}
+                    onClick={handleDelete}
+                    className="border-white/20 bg-transparent text-[var(--atlas-marker-soft)] hover:bg-white/10 hover:text-white"
+                  >
+                    <Trash2 data-icon="inline-start" />
+                    {busy ? "Deleting…" : "Delete"}
+                  </Button>
+                ) : null}
+              </div>
+            ) : null}
+
+            {error ? (
+              <p className="text-sm text-[var(--atlas-marker-soft)]" role="alert">
+                {error}
+              </p>
             ) : null}
           </div>
         </div>

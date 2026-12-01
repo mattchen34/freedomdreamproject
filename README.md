@@ -26,6 +26,8 @@ Opens on port **3847**.
 
 Community stories use Postgres when `DATABASE_URL` is set (Cursor Apps database or your own). Without it, the API falls back to in-memory PGlite and the browser also keeps pins in `localStorage`.
 
+Signed-in visitors can edit or delete their own pins. The first signed-in person on the app becomes a moderator and gets **Manage pins** to delete any community pin.
+
 ## Add or edit curated stories
 
 Edit `src/data/interviews.ts`.

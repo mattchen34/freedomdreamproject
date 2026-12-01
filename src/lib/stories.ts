@@ -4,6 +4,8 @@ export type CommunityStory = Interview & {
   kind: "community";
   isAnonymous: boolean;
   createdAt?: string;
+  canEdit?: boolean;
+  canDelete?: boolean;
 };
 
 export type StoryDraft = {
@@ -30,7 +32,22 @@ export const emptyStoryDraft = (): StoryDraft => ({
   lng: null,
 });
 
+export function storyToDraft(story: CommunityStory): StoryDraft {
+  return {
+    name: story.isAnonymous ? "" : story.name,
+    anonymous: story.isAnonymous,
+    country: story.country || story.place,
+    background: story.background,
+    traditions: story.traditions,
+    missingFromHistory: story.missingFromHistory,
+    takeaway: story.takeaway,
+    lat: story.lat,
+    lng: story.lng,
+  };
+}
+
 const STORAGE_KEY = "living-atlas-community-stories-v1";
+const OWNED_KEY = "living-atlas-owned-story-ids-v1";
 
 function clampText(value: unknown, max: number) {
   return String(value ?? "")
@@ -44,6 +61,8 @@ export function normalizeCommunityStory(
     lat?: number;
     lng?: number;
     isAnonymous?: boolean;
+    canEdit?: boolean;
+    canDelete?: boolean;
   },
 ): CommunityStory | null {
   const lat = Number(input.lat);
@@ -73,6 +92,8 @@ export function normalizeCommunityStory(
     kind: "community",
     isAnonymous: isAnonymous || name === "Anonymous",
     createdAt: input.createdAt,
+    canEdit: Boolean(input.canEdit),
+    canDelete: Boolean(input.canDelete),
   };
 }
 
@@ -83,9 +104,19 @@ export function readLocalCommunityStories(): CommunityStory[] {
     if (!raw) return [];
     const parsed = JSON.parse(raw) as unknown;
     if (!Array.isArray(parsed)) return [];
-    return parsed
-      .map((item) => normalizeCommunityStory(item as CommunityStory))
-      .filter((item): item is CommunityStory => item !== null);
+    const owned = readOwnedStoryIds();
+    const stories: CommunityStory[] = [];
+    for (const item of parsed) {
+      const story = normalizeCommunityStory(item as CommunityStory);
+      if (!story) continue;
+      const mine = owned.has(story.id) || Boolean(story.canEdit);
+      stories.push({
+        ...story,
+        canEdit: mine || Boolean(story.canEdit),
+        canDelete: mine || Boolean(story.canDelete),
+      });
+    }
+    return stories;
   } catch {
     return [];
   }
@@ -96,6 +127,33 @@ export function writeLocalCommunityStories(stories: CommunityStory[]) {
   window.localStorage.setItem(STORAGE_KEY, JSON.stringify(stories));
 }
 
+export function readOwnedStoryIds(): Set<string> {
+  if (typeof window === "undefined") return new Set();
+  try {
+    const raw = window.localStorage.getItem(OWNED_KEY);
+    if (!raw) return new Set();
+    const parsed = JSON.parse(raw) as unknown;
+    if (!Array.isArray(parsed)) return new Set();
+    return new Set(parsed.map(String));
+  } catch {
+    return new Set();
+  }
+}
+
+export function markStoryOwned(id: string) {
+  if (typeof window === "undefined") return;
+  const next = readOwnedStoryIds();
+  next.add(id);
+  window.localStorage.setItem(OWNED_KEY, JSON.stringify([...next]));
+}
+
+export function unmarkStoryOwned(id: string) {
+  if (typeof window === "undefined") return;
+  const next = readOwnedStoryIds();
+  next.delete(id);
+  window.localStorage.setItem(OWNED_KEY, JSON.stringify([...next]));
+}
+
 export function mergeStories(
   base: Interview[],
   community: CommunityStory[],
@@ -103,4 +161,16 @@ export function mergeStories(
   const seen = new Set(base.map((item) => item.id));
   const extras = community.filter((item) => !seen.has(item.id));
   return [...base, ...extras];
+}
+
+export function withLocalPermissions(stories: CommunityStory[]): CommunityStory[] {
+  const owned = readOwnedStoryIds();
+  return stories.map((story) => {
+    const mine = owned.has(story.id);
+    return {
+      ...story,
+      canEdit: Boolean(story.canEdit) || mine,
+      canDelete: Boolean(story.canDelete) || mine,
+    };
+  });
 }
