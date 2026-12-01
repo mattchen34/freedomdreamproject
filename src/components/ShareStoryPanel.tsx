@@ -267,7 +267,7 @@ export function ShareStoryPanel({
                 {pinReady
                   ? `Pinned at ${draft.lat!.toFixed(2)}°, ${draft.lng!.toFixed(2)}°.`
                   : placeMode
-                    ? "Click anywhere on the globe to drop your pin."
+                    ? "Drag to rotate if needed, then click the globe to drop your pin."
                     : "Place a pin where this story lives."}
               </p>
               <div className="mt-3 flex flex-wrap gap-2">

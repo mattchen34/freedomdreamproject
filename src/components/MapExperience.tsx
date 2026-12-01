@@ -290,7 +290,7 @@ export function MapExperience() {
       <footer className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-[var(--atlas-ocean-deep)]/90 to-transparent px-5 pb-5 pt-10 sm:px-8">
         <p className="text-xs text-[var(--atlas-mist)]/85 sm:text-sm">
           {placeMode
-            ? "Click the globe to place your pin"
+            ? "Drag to rotate, then click the globe to place your pin"
             : "Drag to spin · click a glowing pin to open a story · add yours anytime"}
         </p>
       </footer>

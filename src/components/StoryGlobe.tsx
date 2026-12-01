@@ -139,14 +139,16 @@ export function StoryGlobe({
   const selectedIdRef = useRef(selectedId);
   const onSelectRef = useRef(onSelect);
   const onGlobeClickRef = useRef(onGlobeClick);
+  const placeModeRef = useRef(placeMode);
   selectedIdRef.current = selectedId;
   onSelectRef.current = onSelect;
   onGlobeClickRef.current = onGlobeClick;
+  placeModeRef.current = placeMode;
   const [dims, setDims] = useState({ width: 0, height: 0 });
   const [hoveredId, setHoveredId] = useState<string | null>(null);
 
   const selectStory = (id: string) => {
-    if (placeMode) return;
+    if (placeModeRef.current) return;
     const now = performance.now();
     if (now - lastSelectAt.current < 300) return;
     lastSelectAt.current = now;
@@ -180,6 +182,12 @@ export function StoryGlobe({
 
   useEffect(() => {
     if (placeMode) setHoveredId(null);
+    const root = containerRef.current;
+    if (!root) return;
+    root.querySelectorAll<HTMLButtonElement>(".atlas-pin").forEach((btn) => {
+      const isDraft = btn.classList.contains("is-draft");
+      btn.style.pointerEvents = placeMode || isDraft ? "none" : "auto";
+    });
   }, [placeMode]);
 
   useEffect(() => {
@@ -324,7 +332,7 @@ export function StoryGlobe({
           htmlLng="lng"
           htmlAltitude={0.04}
           onGlobeClick={(coords) => {
-            if (!placeMode || !onGlobeClickRef.current) return;
+            if (!placeModeRef.current || !onGlobeClickRef.current) return;
             onGlobeClickRef.current({ lat: coords.lat, lng: coords.lng });
           }}
           htmlElement={(d) => {
@@ -349,7 +357,7 @@ export function StoryGlobe({
                 ? "Draft pin for your story"
                 : `Click to open story for ${person.name}`,
             );
-            if (person.isDraft || placeMode) {
+            if (person.isDraft || placeModeRef.current) {
               wrap.style.pointerEvents = "none";
             }
 
@@ -369,7 +377,7 @@ export function StoryGlobe({
               wrap.appendChild(hint);
 
               wrap.addEventListener("mouseenter", () => {
-                if (!placeMode) setHoveredId(person.id);
+                if (!placeModeRef.current) setHoveredId(person.id);
               });
               wrap.addEventListener("mouseleave", () =>
                 setHoveredId((current) =>
