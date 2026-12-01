@@ -2,12 +2,17 @@
 
 import { Button } from "@/components/ui/button";
 import type { Interview } from "@/data/interviews";
+import type { CommunityStory } from "@/lib/stories";
 import { X } from "lucide-react";
 
 type InterviewPanelProps = {
-  interview: Interview | null;
+  interview: Interview | CommunityStory | null;
   onClose: () => void;
 };
+
+function isCommunity(story: Interview | CommunityStory): story is CommunityStory {
+  return "kind" in story && story.kind === "community";
+}
 
 export function InterviewPanel({ interview, onClose }: InterviewPanelProps) {
   return (
@@ -29,6 +34,11 @@ export function InterviewPanel({ interview, onClose }: InterviewPanelProps) {
               <p className="mt-1 text-sm text-[var(--atlas-mist)]">
                 {interview.place}
               </p>
+              {isCommunity(interview) ? (
+                <p className="mt-2 text-[0.65rem] font-medium uppercase tracking-[0.16em] text-[#a8d8cb]">
+                  Community pin
+                </p>
+              ) : null}
             </div>
             <Button
               type="button"

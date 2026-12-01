@@ -8,6 +8,9 @@ type StoryGlobeProps = {
   interviews: Interview[];
   selectedId: string | null;
   onSelect: (id: string | null) => void;
+  placeMode?: boolean;
+  draftPin?: { lat: number; lng: number } | null;
+  onGlobeClick?: (coords: { lat: number; lng: number }) => void;
 };
 
 type GlobePoint = Interview & {
@@ -31,6 +34,10 @@ function ensurePinStyles() {
       0%, 100% { box-shadow: 0 0 0 0 rgba(232, 93, 76, 0.55), 0 4px 14px rgba(8, 32, 40, 0.45); }
       50% { box-shadow: 0 0 0 10px rgba(232, 93, 76, 0), 0 4px 14px rgba(8, 32, 40, 0.45); }
     }
+    @keyframes atlas-pin-pulse-community {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(126, 184, 168, 0.55), 0 4px 14px rgba(8, 32, 40, 0.45); }
+      50% { box-shadow: 0 0 0 10px rgba(126, 184, 168, 0), 0 4px 14px rgba(8, 32, 40, 0.45); }
+    }
     .atlas-pin {
       display: flex;
       flex-direction: column;
@@ -53,12 +60,26 @@ function ensurePinStyles() {
       animation: atlas-pin-pulse 2.2s ease-in-out infinite;
       transition: transform 180ms ease, background 180ms ease;
     }
+    .atlas-pin.is-community .atlas-pin__dot {
+      background: #7eb8a8;
+      animation-name: atlas-pin-pulse-community;
+    }
+    .atlas-pin.is-draft .atlas-pin__dot {
+      background: #f0d9a8;
+      animation: none;
+      box-shadow: 0 0 0 6px rgba(240, 217, 168, 0.35);
+    }
     .atlas-pin.is-active .atlas-pin__dot,
     .atlas-pin:hover .atlas-pin__dot {
       background: #ff8f7a;
       transform: scale(1.2);
       animation: none;
       box-shadow: 0 0 0 6px rgba(232, 93, 76, 0.28), 0 4px 14px rgba(8, 32, 40, 0.45);
+    }
+    .atlas-pin.is-community.is-active .atlas-pin__dot,
+    .atlas-pin.is-community:hover .atlas-pin__dot {
+      background: #a8d8cb;
+      box-shadow: 0 0 0 6px rgba(126, 184, 168, 0.28), 0 4px 14px rgba(8, 32, 40, 0.45);
     }
     .atlas-pin__label {
       max-width: 9.5rem;
@@ -89,6 +110,9 @@ function ensurePinStyles() {
       opacity: 0;
       transition: opacity 160ms ease;
     }
+    .atlas-pin.is-community .atlas-pin__hint {
+      color: #a8d8cb;
+    }
     .atlas-pin:hover .atlas-pin__hint,
     .atlas-pin.is-active .atlas-pin__hint {
       opacity: 1;
@@ -97,22 +121,32 @@ function ensurePinStyles() {
   document.head.appendChild(style);
 }
 
+function isCommunityStory(person: Interview) {
+  return (person as Interview & { kind?: string }).kind === "community";
+}
+
 export function StoryGlobe({
   interviews,
   selectedId,
   onSelect,
+  placeMode = false,
+  draftPin = null,
+  onGlobeClick,
 }: StoryGlobeProps) {
   const globeRef = useRef<GlobeMethods | undefined>(undefined);
   const containerRef = useRef<HTMLDivElement>(null);
   const lastSelectAt = useRef(0);
   const selectedIdRef = useRef(selectedId);
   const onSelectRef = useRef(onSelect);
+  const onGlobeClickRef = useRef(onGlobeClick);
   selectedIdRef.current = selectedId;
   onSelectRef.current = onSelect;
+  onGlobeClickRef.current = onGlobeClick;
   const [dims, setDims] = useState({ width: 0, height: 0 });
   const [hoveredId, setHoveredId] = useState<string | null>(null);
 
   const selectStory = (id: string) => {
+    if (placeMode) return;
     const now = performance.now();
     if (now - lastSelectAt.current < 300) return;
     lastSelectAt.current = now;
@@ -145,20 +179,24 @@ export function StoryGlobe({
   }, [selectedId]);
 
   useEffect(() => {
+    if (placeMode) setHoveredId(null);
+  }, [placeMode]);
+
+  useEffect(() => {
     const globe = globeRef.current;
     if (!globe) return;
 
-    const pause = Boolean(selectedId || hoveredId);
+    const pause = Boolean(selectedId || hoveredId || placeMode);
     globe.controls().autoRotate = !pause;
     globe.controls().autoRotateSpeed = 0.35;
     globe.controls().enableZoom = true;
     globe.controls().minDistance = 140;
     globe.controls().maxDistance = 420;
-  }, [selectedId, hoveredId, dims.width]);
+  }, [selectedId, hoveredId, placeMode, dims.width]);
 
   useEffect(() => {
     const globe = globeRef.current;
-    if (!globe || !selectedId) return;
+    if (!globe || !selectedId || placeMode) return;
     const person = interviews.find((item) => item.id === selectedId);
     if (!person) return;
 
@@ -166,31 +204,56 @@ export function StoryGlobe({
       { lat: person.lat, lng: person.lng, altitude: 1.65 },
       1100,
     );
-  }, [selectedId, interviews]);
+  }, [selectedId, interviews, placeMode]);
+
+  const pinData = useMemo(() => {
+    const pins: Array<Interview & { isDraft?: boolean }> = [...interviews];
+    if (draftPin) {
+      pins.push({
+        id: "__draft-pin__",
+        name: "Your pin",
+        place: "New story",
+        country: "New story",
+        lat: draftPin.lat,
+        lng: draftPin.lng,
+        background: "",
+        traditions: "",
+        missingFromHistory: "",
+        takeaway: "",
+        isDraft: true,
+      });
+    }
+    return pins;
+  }, [interviews, draftPin]);
 
   // Keep tiny WebGL points as depth anchors; visible pins are HTML.
   const points: GlobePoint[] = useMemo(
     () =>
-      interviews.map((person) => ({
+      pinData.map((person) => ({
         ...person,
         size: 0.15,
         color: "rgba(232, 93, 76, 0)",
       })),
-    [interviews],
+    [pinData],
   );
 
   const rings = useMemo(
     () =>
-      interviews.map((person) => {
-        const active = person.id === selectedId || person.id === hoveredId;
+      pinData.map((person) => {
+        const active =
+          person.id === selectedId ||
+          person.id === hoveredId ||
+          Boolean(person.isDraft);
+        const community = isCommunityStory(person) || Boolean(person.isDraft);
         return {
           ...person,
           maxR: active ? 4.2 : 2.8,
           propagationSpeed: active ? 2.8 : 1.6,
           repeatPeriod: active ? 900 : 1600,
+          ringTone: community ? "community" : "interview",
         };
       }),
-    [interviews, selectedId, hoveredId],
+    [pinData, selectedId, hoveredId],
   );
 
   useEffect(() => {
@@ -205,7 +268,10 @@ export function StoryGlobe({
   }, [selectedId, hoveredId]);
 
   return (
-    <div ref={containerRef} className="absolute inset-0 h-full w-full">
+    <div
+      ref={containerRef}
+      className={`absolute inset-0 h-full w-full ${placeMode ? "cursor-crosshair" : ""}`}
+    >
       {dims.width > 0 && dims.height > 0 ? (
         <Globe
           ref={globeRef}
@@ -226,25 +292,47 @@ export function StoryGlobe({
           ringsData={rings}
           ringLat="lat"
           ringLng="lng"
-          ringColor={() => "rgba(255, 180, 168, 0.65)"}
+          ringColor={(d: object) =>
+            (d as { ringTone?: string }).ringTone === "community"
+              ? "rgba(168, 216, 203, 0.7)"
+              : "rgba(255, 180, 168, 0.65)"
+          }
           ringMaxRadius="maxR"
           ringPropagationSpeed="propagationSpeed"
           ringRepeatPeriod="repeatPeriod"
-          htmlElementsData={interviews}
+          htmlElementsData={pinData}
           htmlLat="lat"
           htmlLng="lng"
           htmlAltitude={0.04}
+          onGlobeClick={(coords) => {
+            if (!placeMode || !onGlobeClickRef.current) return;
+            onGlobeClickRef.current({ lat: coords.lat, lng: coords.lng });
+          }}
           htmlElement={(d) => {
-            const person = d as Interview;
+            const person = d as Interview & { isDraft?: boolean };
+            const community = isCommunityStory(person);
             const wrap = document.createElement("button");
             wrap.type = "button";
-            wrap.className = "atlas-pin";
+            wrap.className = [
+              "atlas-pin",
+              community ? "is-community" : "",
+              person.isDraft ? "is-draft" : "",
+            ]
+              .filter(Boolean)
+              .join(" ");
             wrap.dataset.storyId = person.id;
-            wrap.title = `Click to open ${person.name}'s story`;
+            wrap.title = person.isDraft
+              ? "Draft pin for your story"
+              : `Click to open ${person.name}'s story`;
             wrap.setAttribute(
               "aria-label",
-              `Click to open story for ${person.name}`,
+              person.isDraft
+                ? "Draft pin for your story"
+                : `Click to open story for ${person.name}`,
             );
+            if (person.isDraft || placeMode) {
+              wrap.style.pointerEvents = "none";
+            }
 
             const dot = document.createElement("span");
             dot.className = "atlas-pin__dot";
@@ -255,22 +343,26 @@ export function StoryGlobe({
             label.textContent = person.name;
             wrap.appendChild(label);
 
-            const hint = document.createElement("span");
-            hint.className = "atlas-pin__hint";
-            hint.textContent = "Click";
-            wrap.appendChild(hint);
+            if (!person.isDraft) {
+              const hint = document.createElement("span");
+              hint.className = "atlas-pin__hint";
+              hint.textContent = "Click";
+              wrap.appendChild(hint);
 
-            wrap.addEventListener("mouseenter", () => setHoveredId(person.id));
-            wrap.addEventListener("mouseleave", () =>
-              setHoveredId((current) =>
-                current === person.id ? null : current,
-              ),
-            );
-            wrap.addEventListener("click", (event) => {
-              event.preventDefault();
-              event.stopPropagation();
-              selectStory(person.id);
-            });
+              wrap.addEventListener("mouseenter", () => {
+                if (!placeMode) setHoveredId(person.id);
+              });
+              wrap.addEventListener("mouseleave", () =>
+                setHoveredId((current) =>
+                  current === person.id ? null : current,
+                ),
+              );
+              wrap.addEventListener("click", (event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                selectStory(person.id);
+              });
+            }
             return wrap;
           }}
           animateIn

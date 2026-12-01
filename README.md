@@ -8,6 +8,7 @@ Freedom dream project: an interactive **spinning globe** of people’s backgroun
 
 - Auto-rotating 3D globe (drag to spin, scroll to zoom)
 - Story pins from Freedom Dream interviews
+- **Add your story**: visitors can share a name or stay anonymous, write their history, and place a pin on the globe
 - Detail panel with background, traditions, gaps in official history, and a takeaway
 
 ## Project slides
@@ -23,7 +24,9 @@ npm run dev
 
 Opens on port **3847**.
 
-## Add or edit stories
+Community stories use Postgres when `DATABASE_URL` is set (Cursor Apps database or your own). Without it, the API falls back to in-memory PGlite and the browser also keeps pins in `localStorage`.
+
+## Add or edit curated stories
 
 Edit `src/data/interviews.ts`.
 
@@ -33,9 +36,11 @@ Edit `src/data/interviews.ts`.
 | `lat` / `lng` | Pin location on the globe |
 | `background`, `traditions`, `missingFromHistory`, `takeaway` | Mapped to your interview questions |
 
+Visitor-submitted pins go through `/api/stories` and appear as teal community pins.
+
 ## Deploy on Vercel
 
-This is a standard Next.js app. No environment variables are required.
+This is a standard Next.js app. For shared community pins, set `DATABASE_URL` (and optionally `DATABASE_URL_UNPOOLED` for migrations).
 
 ### Option A: Import from GitHub (recommended)
 
