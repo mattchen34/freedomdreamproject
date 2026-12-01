@@ -11,9 +11,11 @@ import { interviews } from "@/data/interviews";
 import {
   emptyStoryDraft,
   markStoryOwned,
+  mergeRemoteAndLocal,
   mergeStories,
   normalizeCommunityStory,
   readLocalCommunityStories,
+  storyRequestHeaders,
   storyToDraft,
   unmarkStoryOwned,
   withLocalPermissions,
@@ -55,7 +57,9 @@ export function MapExperience() {
     let cancelled = false;
     (async () => {
       try {
-        const response = await fetch("/api/stories");
+        const response = await fetch("/api/stories", {
+          headers: storyRequestHeaders(),
+        });
         if (!response.ok) return;
         const data = (await response.json()) as {
           stories?: CommunityStory[];
@@ -69,19 +73,8 @@ export function MapExperience() {
           .map((item) => normalizeCommunityStory(item))
           .filter((item): item is CommunityStory => item !== null);
 
-        if (data.shared) {
-          const next = withLocalPermissions(remote);
-          setCommunity(next);
-          writeLocalCommunityStories(next);
-          return;
-        }
-
-        if (remote.length === 0) return;
-        const byId = new Map<string, CommunityStory>();
-        for (const story of [...local, ...remote]) {
-          byId.set(story.id, story);
-        }
-        const merged = withLocalPermissions(Array.from(byId.values()));
+        // Always keep browser pins; never wipe localStorage with an empty server list.
+        const merged = mergeRemoteAndLocal(remote, local);
         setCommunity(merged);
         writeLocalCommunityStories(merged);
       } catch {
@@ -146,7 +139,10 @@ export function MapExperience() {
   };
 
   const deleteStory = async (id: string) => {
-    const response = await fetch(`/api/stories/${id}`, { method: "DELETE" });
+    const response = await fetch(`/api/stories/${id}`, {
+      method: "DELETE",
+      headers: storyRequestHeaders(),
+    });
     if (!response.ok) {
       const data = (await response.json().catch(() => ({}))) as {
         error?: string;

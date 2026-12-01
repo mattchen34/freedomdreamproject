@@ -48,6 +48,29 @@ export function storyToDraft(story: CommunityStory): StoryDraft {
 
 const STORAGE_KEY = "living-atlas-community-stories-v1";
 const OWNED_KEY = "living-atlas-owned-story-ids-v1";
+const CLIENT_KEY = "living-atlas-client-id-v1";
+
+export function getClientId(): string {
+  if (typeof window === "undefined") return "";
+  try {
+    const existing = window.localStorage.getItem(CLIENT_KEY);
+    if (existing && /^[a-zA-Z0-9_-]{8,80}$/.test(existing)) return existing;
+    const created = crypto.randomUUID().replace(/-/g, "");
+    window.localStorage.setItem(CLIENT_KEY, created);
+    return created;
+  } catch {
+    return "";
+  }
+}
+
+export function storyRequestHeaders(
+  init?: Record<string, string>,
+): Record<string, string> {
+  const headers: Record<string, string> = { ...(init ?? {}) };
+  const clientId = getClientId();
+  if (clientId) headers["x-atlas-client-id"] = clientId;
+  return headers;
+}
 
 function clampText(value: unknown, max: number) {
   return String(value ?? "")
@@ -173,4 +196,15 @@ export function withLocalPermissions(stories: CommunityStory[]): CommunityStory[
       canDelete: Boolean(story.canDelete) || mine,
     };
   });
+}
+
+/** Merge server stories with browser pins. Remote wins on id conflicts. */
+export function mergeRemoteAndLocal(
+  remote: CommunityStory[],
+  local: CommunityStory[],
+): CommunityStory[] {
+  const byId = new Map<string, CommunityStory>();
+  for (const story of local) byId.set(story.id, story);
+  for (const story of remote) byId.set(story.id, story);
+  return withLocalPermissions(Array.from(byId.values()));
 }

@@ -42,7 +42,14 @@ Visitor-submitted pins go through `/api/stories` and appear as teal community pi
 
 ## Deploy on Vercel
 
-This is a standard Next.js app. For shared community pins, set `DATABASE_URL` (and optionally `DATABASE_URL_UNPOOLED` for migrations).
+This is a standard Next.js app.
+
+**Community pins need a real Postgres database on Vercel.** Without `DATABASE_URL`, the server memory resets on every request, so pins would vanish after refresh. Add a Neon or Vercel Postgres store, then set:
+
+- `DATABASE_URL`
+- `DATABASE_URL_UNPOOLED` (same URL is fine for Neon)
+
+The browser still keeps a backup of your own pins in `localStorage`, but a database is what makes them survive refresh for everyone.
 
 ### Option A: Import from GitHub (recommended)
 

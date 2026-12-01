@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import {
   emptyStoryDraft,
   normalizeCommunityStory,
+  storyRequestHeaders,
   type CommunityStory,
   type StoryDraft,
 } from "@/lib/stories";
@@ -94,7 +95,9 @@ export function ShareStoryPanel({
         isEditing ? `/api/stories/${editingId}` : "/api/stories",
         {
           method: isEditing ? "PATCH" : "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: storyRequestHeaders({
+            "Content-Type": "application/json",
+          }),
           body: JSON.stringify(payload),
         },
       );
